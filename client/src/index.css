@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --animate-pop: pop 0.25s ease-out;
+  --animate-fade-up: fade-up 0.3s ease-out;
+  --animate-shake: shake 0.35s ease-in-out;
+
+  @keyframes pop {
+    0% { transform: scale(0.85); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes fade-up {
+    0% { transform: translateY(8px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+}
+
+html, body, #root { min-height: 100%; }
+
+body {
+  @apply bg-[#0b0b1a] text-slate-100 antialiased;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 10% -10%, rgb(139 92 246 / 0.25), transparent),
+    radial-gradient(ellipse 60% 50% at 110% 10%, rgb(34 211 238 / 0.15), transparent);
+  background-attachment: fixed;
+}
+
+@utility card {
+  @apply rounded-2xl border border-white/10 bg-slate-900/70 p-5 shadow-xl backdrop-blur;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold transition
+    active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40;
+}
+@utility btn-primary {
+  @apply btn bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white shadow-lg shadow-fuchsia-500/20
+    hover:brightness-110;
+}
+@utility btn-secondary {
+  @apply btn border border-white/15 bg-white/5 text-slate-100 hover:bg-white/10;
+}
+
+@utility input {
+  @apply w-full rounded-xl border border-white/15 bg-slate-950/60 px-4 py-3 text-lg outline-none
+    placeholder:text-slate-500 focus:border-violet-400 focus:ring-2 focus:ring-violet-400/30;
+}
+
+@utility chip {
+  @apply inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm
+    font-medium transition;
+}
+@utility chip-on {
+  @apply chip border-violet-400 bg-violet-500/25 text-white;
+}
+@utility chip-off {
+  @apply chip border-white/10 bg-white/5 text-slate-400 hover:text-slate-200;
+}
