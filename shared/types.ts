@@ -11,7 +11,7 @@ export const CODE_ALPHABET = 'ABCDEFGHJKMNPRSTUVWXYZ';
 export const AVATARS = [
   '🐶', '🐱', '🦊', '🐼', '🐨', '🐯', '🦁', '🐸', '🐵', '🐧',
   '🦄', '🐙', '🦖', '🐢', '🦉', '🐺', '🐷', '🐻', '🦈', '🐝',
-  '👽', '🤖', '👻', '🎃', '🤡', '🥷', '🧙', '🧛', '🦸', '💀',
+  '👽', '🤖', '👻', '🎃', '🤡', '🐲', '🧙', '🧛', '🦸', '💀',
 ] as const;
 
 export const QUESTION_COUNTS = [10, 20, 30, 50, 100] as const;
