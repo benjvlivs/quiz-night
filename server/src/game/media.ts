@@ -1,20 +1,31 @@
 import { randomBytes } from 'node:crypto';
 import type { Request, Response } from 'express';
 
-// Extraits audio servis par notre serveur sous une adresse anonyme (/media/audio/<jeton>) :
-// l'adresse ne trahit pas le morceau, et l'URL Deezer (qui expire) n'est jamais exposée.
+// Extraits audio et images servis par notre serveur sous une adresse anonyme (/media/<jeton>) :
+// l'adresse ne trahit pas la réponse (ex. flagcdn.com/w640/be.png ou Ahri_0.jpg),
+// et l'URL Deezer (qui expire) n'est jamais exposée.
 
 const TTL_MS = 15 * 60_000;
-const store = new Map<string, { buf: Buffer; expires: number }>();
+const store = new Map<string, { buf: Buffer; type: string; expires: number }>();
 
-export function registerAudio(buf: Buffer): string {
+/** Enregistre un fichier et renvoie son chemin public (/media/<jeton>). */
+export function registerMedia(buf: Buffer, type: string): string {
   const token = randomBytes(12).toString('hex');
-  store.set(token, { buf, expires: Date.now() + TTL_MS });
-  return token;
+  store.set(token, { buf, type, expires: Date.now() + TTL_MS });
+  return `/media/${token}`;
 }
 
-export function releaseAudio(token: string | undefined) {
-  if (token) store.delete(token);
+export function releaseMedia(path: string | undefined) {
+  if (path) store.delete(path.split('/').pop()!);
+}
+
+/** Télécharge un fichier distant (image, extrait…) avec un délai max. */
+export async function download(url: string, minBytes = 100): Promise<Buffer> {
+  const res = await fetch(url, { signal: AbortSignal.timeout(8_000) });
+  if (!res.ok) throw new Error(`${res.status} sur ${url}`);
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (buf.length < minBytes) throw new Error(`Fichier vide : ${url}`);
+  return buf;
 }
 
 setInterval(() => {
@@ -22,15 +33,15 @@ setInterval(() => {
   for (const [k, v] of store) if (v.expires < now) store.delete(k);
 }, 60_000).unref();
 
-/** GET /media/audio/:token — gère les requêtes partielles (Range), indispensables pour Safari/iOS. */
-export function serveAudio(req: Request, res: Response) {
+/** GET /media/:token — gère les requêtes partielles (Range), indispensables pour l'audio sur Safari/iOS. */
+export function serveMedia(req: Request, res: Response) {
   const entry = store.get(String(req.params.token));
   if (!entry) {
     res.status(404).end();
     return;
   }
   const { buf } = entry;
-  res.setHeader('Content-Type', 'audio/mpeg');
+  res.setHeader('Content-Type', entry.type);
   res.setHeader('Accept-Ranges', 'bytes');
   res.setHeader('Cache-Control', 'private, max-age=900');
 

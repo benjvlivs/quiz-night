@@ -6,12 +6,15 @@ import {
   type CultureTheme,
   type Difficulty,
   type GameSettings,
+  type LolMode,
   type PublicQuestion,
   type RevealedAnswer,
 } from '@shared/types';
 import { createBlindtestQuestion, genreTracks, loadBlindtestGenres } from './blindtest';
+import { geoQuestionFactories } from './geo';
+import { loadLol, lolQuestionFactories } from './lol';
 
-type Level = Exclude<Difficulty, 'melange'>;
+export type Level = Exclude<Difficulty, 'melange'>;
 const LEVELS: Level[] = ['facile', 'moyen', 'difficile'];
 
 /** Question complète, côté serveur uniquement (contient les réponses). */
@@ -20,12 +23,23 @@ export interface Question {
   public: PublicQuestion;
   /** Réponses acceptées. */
   answers: string[];
+  /** Réponses proches mais fausses, refusées malgré la tolérance aux fautes (formes compactes). */
+  rejects?: ReadonlySet<string>;
   /** Ce qui est affiché à la révélation. */
   reveal: RevealedAnswer;
   /** Préparation juste avant la question (ex. récupérer l'extrait audio). */
   prepare?: () => Promise<void>;
   /** Libère les ressources (ex. l'extrait audio en mémoire). */
   dispose?: () => void;
+}
+
+/**
+ * Fabrique de question : chaque partie reçoit ses propres objets Question (une question préparée
+ * porte une image ou un extrait en mémoire, qu'il ne faut pas partager entre deux salons).
+ */
+export interface QuestionFactory {
+  difficulty: Level;
+  make: (id: string) => Question;
 }
 
 interface RawQuestion {
@@ -39,36 +53,33 @@ export const DATA_DIR = [path.resolve(process.cwd(), 'data'), path.resolve(proce
   existsSync(d),
 )!;
 
-const bank = new Map<CultureTheme, Question[]>();
+const bank = new Map<CultureTheme, QuestionFactory[]>();
 
 export function loadQuestionBank() {
   for (const theme of CULTURE_THEMES) {
     const file = path.join(DATA_DIR, 'culture', `${theme.id}.json`);
     if (!existsSync(file)) continue;
     const raw = JSON.parse(readFileSync(file, 'utf8')) as RawQuestion[];
-    const list = raw
+    const list: QuestionFactory[] = raw
       .filter((r) => r.q && Array.isArray(r.a) && r.a.length > 0 && LEVELS.includes(r.d))
-      .map((r, i) => ({
-        id: `${theme.id}-${i}`,
-        answers: r.a,
-        reveal: { text: r.a[0] },
-        public: {
-          category: 'culture' as const,
-          themeLabel: theme.label,
-          themeEmoji: theme.emoji,
-          difficulty: r.d,
-          prompt: r.q,
-        },
+      .map((r) => ({
+        difficulty: r.d,
+        make: (id) => ({
+          id,
+          answers: r.a,
+          reveal: { text: r.a[0] },
+          public: { category: 'culture', themeLabel: theme.label, themeEmoji: theme.emoji, difficulty: r.d, prompt: r.q },
+        }),
       }));
+    // Géographie : en plus des questions écrites, drapeaux et capitales de tous les pays.
+    if (theme.id === 'geographie') list.push(...geoQuestionFactories(DATA_DIR));
     bank.set(theme.id, list);
   }
   const total = [...bank.values()].reduce((n, l) => n + l.length, 0);
   console.log(`📚 ${total} questions de culture G chargées (${bank.size} thèmes)`);
+  // Données LoL chargées en avance (sans bloquer le démarrage).
+  loadLol().catch((err) => console.warn('⚠️ Données LoL indisponibles pour l’instant :', err.message));
   loadBlindtestGenres(DATA_DIR);
-}
-
-export function availableThemes(): CultureTheme[] {
-  return [...bank.keys()];
 }
 
 function shuffle<T>(arr: T[]): T[] {
@@ -84,13 +95,12 @@ function shuffle<T>(arr: T[]): T[] {
  * Pioche d'un thème dans l'ordre de préférence : d'abord la difficulté demandée,
  * puis les difficultés voisines si le thème n'en a pas assez.
  */
-function themePool(theme: CultureTheme, difficulty: Difficulty): Question[] {
-  const all = bank.get(theme) ?? [];
+function themePool(all: QuestionFactory[], difficulty: Difficulty): QuestionFactory[] {
   if (difficulty === 'melange') return shuffle(all);
   const order = [...LEVELS].sort(
     (a, b) => Math.abs(LEVELS.indexOf(a) - LEVELS.indexOf(difficulty)) - Math.abs(LEVELS.indexOf(b) - LEVELS.indexOf(difficulty)),
   );
-  return order.flatMap((lvl) => shuffle(all.filter((q) => q.public.difficulty === lvl)));
+  return order.flatMap((lvl) => shuffle(all.filter((q) => q.difficulty === lvl)));
 }
 
 /**
@@ -120,9 +130,22 @@ export async function buildQuestionList(settings: GameSettings): Promise<Questio
   type Item = { key: string; take: (n: number) => Question[]; left: () => number };
   const items: Item[] = [];
 
+  let n = 0;
+  const fromFactories = (key: string, pool: QuestionFactory[]) =>
+    items.push({ key, take: (k) => pool.splice(0, k).map((f) => f.make(`${key}-${n++}`)), left: () => pool.length });
+
   for (const t of settings.cultureThemes.filter((t) => bank.has(t))) {
-    const pool = themePool(t, settings.difficulty);
-    items.push({ key: t, take: (n) => pool.splice(0, n), left: () => pool.length });
+    fromFactories(t, themePool(bank.get(t)!, settings.difficulty));
+  }
+
+  const lolModes: LolMode[] = settings.lolModes ?? [];
+  if (lolModes.length) {
+    try {
+      const data = await loadLol();
+      for (const mode of lolModes) fromFactories(mode, shuffle(lolQuestionFactories(mode, data)));
+    } catch (err) {
+      console.warn('⚠️ Mini-jeux LoL ignorés (Data Dragon injoignable) :', (err as Error).message);
+    }
   }
 
   const genres: BlindtestGenre[] = settings.blindtestGenres;

@@ -48,12 +48,20 @@ export const BLINDTEST_GENRES = [
   { id: 'variete-fr', label: 'Variété française', emoji: '🥖' },
 ] as const;
 
+export const LOL_MODES = [
+  { id: 'lol-splash', label: 'Splash art zoomé', emoji: '🔍' },
+  { id: 'lol-sort', label: 'Sort → champion', emoji: '✨' },
+  { id: 'lol-titre', label: 'Titre → champion', emoji: '📜' },
+  { id: 'lol-objet', label: 'Objets', emoji: '🛡️' },
+] as const;
+
 export type Avatar = (typeof AVATARS)[number];
 export type QuestionCount = (typeof QUESTION_COUNTS)[number];
 export type TimePerQuestion = (typeof TIMES_PER_QUESTION)[number];
 export type Difficulty = (typeof DIFFICULTIES)[number]['id'];
 export type CultureTheme = (typeof CULTURE_THEMES)[number]['id'];
 export type BlindtestGenre = (typeof BLINDTEST_GENRES)[number]['id'];
+export type LolMode = (typeof LOL_MODES)[number]['id'];
 
 export interface Profile {
   playerId: string;
@@ -67,6 +75,7 @@ export interface GameSettings {
   timePerQuestion: TimePerQuestion;
   cultureThemes: CultureTheme[];
   blindtestGenres: BlindtestGenre[];
+  lolModes: LolMode[];
 }
 
 export const DEFAULT_SETTINGS: GameSettings = {
@@ -75,6 +84,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   timePerQuestion: 15,
   cultureThemes: ['culture-generale', 'geographie'],
   blindtestGenres: [],
+  lolModes: [],
 };
 
 export interface PublicPlayer {
@@ -133,14 +143,18 @@ export type GamePhase = 'countdown' | 'question' | 'reveal' | 'leaderboard' | 'e
 
 /** Question telle qu'envoyée aux joueurs : jamais la réponse dedans. */
 export interface PublicQuestion {
-  category: 'culture' | 'blindtest';
+  category: 'culture' | 'blindtest' | 'lol';
   themeLabel: string;
   themeEmoji: string;
   difficulty?: Exclude<Difficulty, 'melange'>;
   prompt: string;
   image?: string;
-  /** Blind test : chemin de l'extrait sur notre serveur (/media/audio/…), à préfixer par l'URL du serveur. */
+  /** Blind test : chemin de l'extrait sur notre serveur (/media/…), à préfixer par l'URL du serveur. */
   audio?: string;
+  /** Image zoomée qui se dézoome pendant la question : point de départ du zoom, en % de l'image. */
+  zoom?: { x: number; y: number };
+  /** Style d'affichage de l'image. */
+  imageStyle?: 'flag' | 'icon' | 'splash';
 }
 
 /** Bonne réponse affichée à la révélation. */

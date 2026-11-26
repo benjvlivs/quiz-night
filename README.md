@@ -42,6 +42,23 @@ Après une modification, vérifie la banque (format, doublons, réponses) :
 npm run check -w server
 ```
 
+### Géographie
+
+`server/data/geo/countries.json` contient les 196 pays (ONU + Vatican, Kosovo, Taïwan) : code ISO, nom
+français, variantes acceptées, capitale(s), coordonnées et niveau de difficulté. Le thème Géographie mélange
+les questions écrites et des questions générées : drapeau → pays (images flagcdn.com), pays → capitale,
+capitale → pays.
+
+### League of Legends
+
+Quatre mini-jeux (splash art zoomé, sort → champion, titre → champion, objets) à partir de Data Dragon,
+les données publiques de Riot en français (dernière version du jeu, rechargées toutes les 12 h).
+
+### Images et extraits
+
+Les drapeaux, images LoL et extraits du blind test passent par le serveur (`/media/<jeton>`) : l'adresse ne
+trahit pas la réponse (contrairement à `flagcdn.com/w640/be.png` ou `Ahri_0.jpg`).
+
 ### Blind test
 
 Les morceaux viennent de playlists éditoriales Deezer listées dans `server/data/blindtest/genres.json`

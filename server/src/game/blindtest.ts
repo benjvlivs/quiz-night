@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { BLINDTEST_GENRES, type BlindtestGenre } from '@shared/types';
 import { downloadPreview, freshTrack, playlistTracks, type Track } from '../services/deezer';
-import { registerAudio, releaseAudio } from './media';
+import { registerMedia, releaseMedia } from './media';
 import type { Question } from './questions';
 
 const genresFile = (dataDir: string) => path.join(dataDir, 'blindtest', 'genres.json');
@@ -85,7 +85,7 @@ export function acceptedAnswers(track: Track, contributors: string[]): string[] 
  */
 export function createBlindtestQuestion(genre: BlindtestGenre, track: Track, spares: Track[], index: number): Question {
   const meta = BLINDTEST_GENRES.find((g) => g.id === genre)!;
-  let token: string | undefined;
+  let mediaPath: string | undefined;
 
   const q: Question = {
     id: `bt-${track.id}-${index}`,
@@ -104,8 +104,8 @@ export function createBlindtestQuestion(genre: BlindtestGenre, track: Track, spa
         try {
           const fresh = await freshTrack(t.id);
           const buf = await downloadPreview(fresh.preview);
-          token = registerAudio(buf);
-          q.public.audio = `/media/audio/${token}`;
+          mediaPath = registerMedia(buf, 'audio/mpeg');
+          q.public.audio = mediaPath;
           q.answers = acceptedAnswers(t, fresh.contributors);
           const feats = [...new Set(fresh.contributors)].filter((c) => c !== t.artist);
           q.reveal = {
@@ -122,7 +122,7 @@ export function createBlindtestQuestion(genre: BlindtestGenre, track: Track, spa
       throw lastError ?? new Error('Aucun extrait disponible');
     },
     dispose() {
-      releaseAudio(token);
+      releaseMedia(mediaPath);
     },
   };
   return q;

@@ -100,7 +100,16 @@ function matchesOne(input: string, expected: string): boolean {
   return levenshtein(inp, exp) <= tolerance(exp.length);
 }
 
-/** Vrai si la saisie correspond à l'une des réponses acceptées. */
-export function isCorrect(input: string, accepted: readonly string[]): boolean {
+/**
+ * Vrai si la saisie correspond à l'une des réponses acceptées.
+ * `rejected` : réponses proches mais fausses (ex. les autres pays pour un drapeau, pour que
+ * « Zambie » ne passe pas pour « Gambie » grâce à la tolérance aux fautes).
+ */
+export function isCorrect(input: string, accepted: readonly string[], rejected?: ReadonlySet<string>): boolean {
+  if (rejected?.size) {
+    const c = compact(input);
+    // Réponse exacte d'une autre question : refusée, sauf si c'est aussi une réponse acceptée.
+    if (rejected.has(c) && !accepted.some((a) => compact(a) === c)) return false;
+  }
   return accepted.some((a) => matchesOne(input, a));
 }

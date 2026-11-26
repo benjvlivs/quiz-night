@@ -6,6 +6,8 @@ import { socket } from '../../lib/socket';
 import { Avatar } from '../Avatar';
 import { AnswerInput } from './AnswerInput';
 import { BlindTestPlayer } from './BlindTestPlayer';
+import { QuestionImage } from './QuestionImage';
+import { mediaUrl } from '../../lib/media';
 import { Ranking } from './Ranking';
 import { Timer } from './Timer';
 
@@ -83,9 +85,12 @@ export function Game({ state, game, me, onLeave }: Props) {
             </div>
           </div>
 
-          {game.question.image && (
-            <img src={game.question.image} alt="" className="mx-auto max-h-56 rounded-xl border border-white/10" />
-          )}
+          <QuestionImage
+            question={game.question}
+            phase={game.phase}
+            phaseStartedAt={game.phaseStartedAt}
+            phaseEndsAt={game.phaseEndsAt}
+          />
 
           {game.phase === 'question' ? (
             <AnswerInput mine={mine} questionKey={questionKey} />
@@ -94,7 +99,7 @@ export function Game({ state, game, me, onLeave }: Props) {
               <p className="text-sm uppercase tracking-wider text-emerald-300/80">La réponse était</p>
               <div className="mt-2 flex items-center justify-center gap-4">
                 {game.answer?.image && (
-                  <img src={game.answer.image} alt="" className="h-20 w-20 rounded-lg shadow-lg sm:h-24 sm:w-24" />
+                  <img src={mediaUrl(game.answer.image)} alt="" className="h-20 w-20 rounded-lg shadow-lg sm:h-24 sm:w-24" />
                 )}
                 <div className={game.answer?.image ? 'text-left' : ''}>
                   <p className="text-3xl font-black text-emerald-300 sm:text-4xl">{game.answer?.text}</p>
@@ -152,6 +157,11 @@ export function Game({ state, game, me, onLeave }: Props) {
 /** Écran « Question 4 » avec un 3, 2, 1 avant chaque question. */
 function Countdown({ game }: { game: GameView }) {
   const remaining = useRemaining(game.phaseEndsAt);
+  // Préchargement de l'image pour qu'elle s'affiche chez tout le monde dès le top départ.
+  const image = game.question?.image;
+  useEffect(() => {
+    if (image) new Image().src = mediaUrl(image);
+  }, [image]);
   const n = Math.max(1, Math.ceil(remaining / 1000));
   const last = useRef(0);
   useEffect(() => {

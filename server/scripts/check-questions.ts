@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { compact, isCorrect } from '../src/game/answer';
 import { acceptedAnswers, cleanTitle } from '../src/game/blindtest';
+import { geoQuestionFactories } from '../src/game/geo';
 import { DATA_DIR } from '../src/game/questions';
 
 let errors = 0;
@@ -99,8 +100,43 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
   });
 }
 
+// --- Pays (drapeaux et capitales) --------------------------------------------
+const countries = JSON.parse(readFileSync(path.join(DATA_DIR, 'geo', 'countries.json'), 'utf8')) as {
+  iso2: string; nom: string; alias: string[]; drapeau: string; capitale?: string[];
+}[];
+const byCompact = new Map<string, string>();
+for (const c of countries) {
+  if (!/^[a-z]{2}$/.test(c.iso2)) fail(`Pays ${c.nom} : code ISO invalide`);
+  if (!['facile', 'moyen', 'difficile'].includes(c.drapeau)) fail(`Pays ${c.nom} : niveau invalide`);
+  for (const n of [c.nom, ...c.alias]) {
+    const k = compact(n);
+    if (byCompact.has(k) && byCompact.get(k) !== c.iso2) fail(`Nom « ${n} » partagé par ${c.iso2} et ${byCompact.get(k)}`);
+    byCompact.set(k, c.iso2);
+  }
+}
+const geo = geoQuestionFactories(DATA_DIR).map((f, i) => f.make(`geo-${i}`));
+const flagOf = (nom: string) => geo.find((q) => q.public.imageStyle === 'flag' && q.answers[0] === nom)!;
+const geoCases: [string, string, boolean][] = [
+  ['Gambie', 'Zambie', false],
+  ['Gambie', 'gambi', true],
+  ['Niger', 'Nigeria', false],
+  ['Iran', 'Irak', false],
+  ['Slovaquie', 'Slovénie', false],
+  ['Pays-Bas', 'Hollande', true],
+  ['République démocratique du Congo', 'RDC', true],
+  ['République démocratique du Congo', 'Congo', false],
+  ['Royaume-Uni', 'angleterre', true],
+  ['Corée du Sud', 'Corée du Nord', false],
+];
+for (const [nom, input, expected] of geoCases) {
+  const q = flagOf(nom);
+  if (!q) fail(`Drapeau introuvable : ${nom}`);
+  else if (isCorrect(input, q.answers, q.rejects) !== expected) fail(`Drapeau ${nom} : « ${input} » → attendu ${expected}`);
+}
+console.log(`${countries.length} pays, ${geo.length} questions de géographie générées.`);
+
 console.table(summary);
-console.log(`${seen.size} questions, ${cases.length + btCases.length} tests de réponses.`);
+console.log(`${seen.size} questions écrites, ${cases.length + btCases.length + geoCases.length} tests de réponses.`);
 if (errors) {
   console.error(`\n${errors} erreur(s).`);
   process.exit(1);

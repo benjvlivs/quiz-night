@@ -67,8 +67,9 @@ export class GameEngine {
     const q = this.current;
     let question: GameView['question'] = null;
     if (q && (this.phase === 'countdown' || this.phase === 'question' || this.phase === 'reveal')) {
-      // Pendant le compte à rebours : le thème et l'extrait à précharger, mais pas encore l'énoncé.
-      question = this.phase === 'countdown' ? { ...q.public, prompt: '', image: undefined } : q.public;
+      // Pendant le compte à rebours : le thème, l'extrait et l'image à précharger (pour que tout le
+      // monde les ait au top départ), mais pas encore l'énoncé.
+      question = this.phase === 'countdown' ? { ...q.public, prompt: '' } : q.public;
     }
     return {
       phase: this.phase,
@@ -94,7 +95,7 @@ export class GameEngine {
     if (n > MAX_ATTEMPTS) return { ok: false, error: "Trop d'essais." };
 
     const input = String(text ?? '').slice(0, 100);
-    if (!isCorrect(input, this.current.answers)) return { ok: true, correct: false };
+    if (!isCorrect(input, this.current.answers, this.current.rejects)) return { ok: true, correct: false };
 
     const rank = this.found.length + 1;
     const points = pointsForRank(rank);

@@ -4,7 +4,7 @@ import express from 'express';
 import { Server } from 'socket.io';
 import { MIN_PLAYERS, type ClientToServerEvents, type ServerToClientEvents } from '@shared/types';
 import { GameEngine } from './game/GameEngine';
-import { serveAudio } from './game/media';
+import { serveMedia } from './game/media';
 import { buildQuestionList, loadQuestionBank, type Question } from './game/questions';
 import { RoomError, RoomManager, type Room } from './rooms/RoomManager';
 
@@ -25,7 +25,7 @@ app.use(cors({ origin: CLIENT_ORIGINS }));
 app.get('/health', (_req, res) => {
   res.json({ ok: true });
 });
-app.get('/media/audio/:token', serveAudio);
+app.get('/media/:token', serveMedia);
 
 const httpServer = createServer(app);
 const io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
@@ -112,9 +112,9 @@ io.on('connection', (socket) => {
       room = rooms.requireHost(socket.id);
       const connected = [...room.players.values()].filter((p) => p.socketId).length;
       if (connected < MIN_PLAYERS) throw new RoomError(`Il faut au moins ${MIN_PLAYERS} joueurs connectés.`);
-      const { cultureThemes, blindtestGenres } = room.settings;
-      if (cultureThemes.length + blindtestGenres.length === 0) {
-        throw new RoomError('Coche au moins un thème ou un genre musical.');
+      const { cultureThemes, blindtestGenres, lolModes } = room.settings;
+      if (cultureThemes.length + blindtestGenres.length + lolModes.length === 0) {
+        throw new RoomError('Coche au moins un thème, un genre musical ou un mini-jeu LoL.');
       }
       if (room.phase !== 'lobby' || starting.has(room.code)) throw new RoomError('La partie est déjà lancée.');
     } catch (err) {
@@ -133,7 +133,7 @@ io.on('connection', (socket) => {
       starting.delete(room.code);
     }
     if (questions.length === 0) {
-      return ack({ ok: false, error: 'Aucune question disponible (Deezer est peut-être injoignable). Réessaie.' });
+      return ack({ ok: false, error: 'Aucune question disponible (Deezer ou les données LoL sont peut-être injoignables). Réessaie.' });
     }
     if (rooms.get(room.code) !== room || room.phase !== 'lobby') return ack({ ok: false, error: 'Salon fermé.' });
 

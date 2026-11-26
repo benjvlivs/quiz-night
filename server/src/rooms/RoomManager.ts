@@ -6,6 +6,7 @@ import {
   CULTURE_THEMES,
   DEFAULT_SETTINGS,
   DIFFICULTIES,
+  LOL_MODES,
   MAX_PLAYERS,
   PSEUDO_MAX,
   QUESTION_COUNTS,
@@ -265,6 +266,7 @@ function pick<T>(value: unknown, allowed: readonly T[], fallback: T): T {
 export function sanitizeSettings(s: GameSettings): GameSettings {
   const themeIds = CULTURE_THEMES.map((t) => t.id);
   const genreIds = BLINDTEST_GENRES.map((g) => g.id);
+  const lolIds = LOL_MODES.map((m) => m.id);
   return {
     questionCount: pick(s?.questionCount, QUESTION_COUNTS, DEFAULT_SETTINGS.questionCount),
     timePerQuestion: pick(s?.timePerQuestion, TIMES_PER_QUESTION, DEFAULT_SETTINGS.timePerQuestion),
@@ -275,5 +277,6 @@ export function sanitizeSettings(s: GameSettings): GameSettings {
     blindtestGenres: [...new Set(Array.isArray(s?.blindtestGenres) ? s.blindtestGenres : [])].filter((g) =>
       genreIds.includes(g),
     ),
+    lolModes: [...new Set(Array.isArray(s?.lolModes) ? s.lolModes : [])].filter((m) => lolIds.includes(m)),
   };
 }

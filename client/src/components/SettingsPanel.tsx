@@ -2,6 +2,7 @@ import {
   BLINDTEST_GENRES,
   CULTURE_THEMES,
   DIFFICULTIES,
+  LOL_MODES,
   QUESTION_COUNTS,
   TIMES_PER_QUESTION,
   type GameSettings,
@@ -62,6 +63,7 @@ export function SettingsPanel({ settings, editable, onChange }: Props) {
   const set = (patch: Partial<GameSettings>) => onChange({ ...settings, ...patch });
   const allThemes = settings.cultureThemes.length === CULTURE_THEMES.length;
   const allGenres = settings.blindtestGenres.length === BLINDTEST_GENRES.length;
+  const lolModes = settings.lolModes ?? [];
 
   return (
     <div className="space-y-5">
@@ -147,6 +149,25 @@ export function SettingsPanel({ settings, editable, onChange }: Props) {
               {allGenres ? 'Tout décocher' : 'Tout cocher'}
             </button>
           )}
+        </div>
+      </Section>
+
+      <Section title="⚔️ League of Legends">
+        <div className="flex flex-wrap gap-2">
+          {LOL_MODES.map((m) => {
+            const on = lolModes.includes(m.id);
+            return (
+              <button
+                key={m.id}
+                type="button"
+                disabled={!editable}
+                className={`${on ? 'chip-on' : 'chip-off'} disabled:cursor-default`}
+                onClick={() => set({ lolModes: toggle(lolModes, m.id) })}
+              >
+                {m.emoji} {m.label}
+              </button>
+            );
+          })}
         </div>
       </Section>
     </div>

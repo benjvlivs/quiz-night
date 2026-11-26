@@ -17,7 +17,8 @@ export function Lobby({ state, me, onLeave }: Props) {
   const [starting, setStarting] = useState(false);
   const link = `${location.origin}/salon/${state.code}`;
   const connectedCount = state.players.filter((p) => p.connected).length;
-  const hasContent = state.settings.cultureThemes.length + state.settings.blindtestGenres.length > 0;
+  const { cultureThemes, blindtestGenres, lolModes = [] } = state.settings;
+  const hasContent = cultureThemes.length + blindtestGenres.length + lolModes.length > 0;
   const canStart = connectedCount >= MIN_PLAYERS && hasContent;
 
   const copy = async (what: 'code' | 'link') => {
@@ -128,7 +129,7 @@ export function Lobby({ state, me, onLeave }: Props) {
               <p className="mt-2 text-sm text-slate-500">
                 {connectedCount < MIN_PLAYERS
                   ? `En attente d’au moins ${MIN_PLAYERS} joueurs…`
-                  : 'Coche au moins un thème ou un genre musical.'}
+                  : 'Coche au moins un thème, un genre musical ou un mini-jeu LoL.'}
               </p>
             )}
           </>
