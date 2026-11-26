@@ -29,7 +29,7 @@ Pour tester depuis ton téléphone sur le même Wi-Fi, ouvre `http://IP-DE-TON-P
 
 1. **Serveur sur Render** : New → Blueprint → choisir ce dépôt → Apply (utilise `render.yaml`).
    Noter l'URL obtenue, par ex. `https://quiz-night.onrender.com`.
-2. **Site sur Vercel** : Add New → Project → importer ce dépôt (la config vient de `vercel.json`).
+2. **Site sur Vercel** : Add New → Project → importer ce dépôt → « Import single project » sur `client`.
    Dans *Environment Variables*, ajouter `VITE_SERVER_URL` = l'URL Render, puis Deploy.
 
 Le serveur accepte automatiquement les sites `*.vercel.app`. Pour un autre domaine, ajoute-le
