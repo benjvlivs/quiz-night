@@ -15,14 +15,19 @@ le premier qui tape la bonne réponse marque le plus de points.
   - nombre de questions (10 à 100), temps par question (10 à 30 s) et difficulté ;
   - thèmes et mini-jeux à cocher, qui reçoivent chacun une part égale des questions, mélangées.
 - **Contenu** :
-  - **Culture G** : 9 thèmes et plus de 500 questions écrites ;
+  - **Culture G** : 10 thèmes (dont **Logique** : suites, intrus, énigmes) et près de 600 questions écrites,
+    dont certaines avec une image (tableaux, monuments, animaux, instruments…) ;
   - **Géographie** : drapeaux, capitales et pays des 196 pays ;
   - **Blind test** : 9 genres, avec des extraits Deezer de 30 s lancés en même temps chez tout le monde ;
-  - **League of Legends** : splash art zoomé, sort → champion, titre → champion, objets.
-- **Réponses en saisie libre**, avec des essais illimités :
+  - **League of Legends** : splash art zoomé, sort → champion.
+- **Questions enchaînées sans temps mort** : la suivante est préparée pendant la révélation.
+- **Réponses en saisie libre**, avec des essais illimités et un bouton **Passer** :
   - accents, majuscules et articles sont ignorés, et les fautes de frappe tolérées ;
   - les nombres doivent être exacts.
-- **Points selon l'ordre d'arrivée** : 1000, 900, 800… jusqu'à 300 minimum. On voit qui a trouvé, mais pas sa réponse.
+- **Points selon la rapidité et l'ordre d'arrivée** : 100 points pour toute bonne réponse, jusqu'à 600 de plus selon la vitesse, et un bonus de 300 / 200 / 100 pour les 3 premiers.
+  - Exemples sur une question de 20 s : 1er en 3 s → 910 ; 2e en 5 s → 750 ; 4e en 18 s → 160.
+- **Timer arrêté** dès que tout le monde a trouvé ou passé.
+- **Scores en direct** à droite de l'écran : on voit qui a trouvé (sans voir sa réponse), qui a passé, et le classement évoluer.
 - **Classements** : un classement intermédiaire toutes les 10 questions, puis un **podium** et le classement complet, avec un bouton « Rejouer »
 - **Sons** : compte à rebours, bonne et mauvaise réponse, avec un bouton muet et un réglage du volume
 - **Responsive** sur PC et mobile, en mode sombre
@@ -83,7 +88,10 @@ Ce script vérifie :
   ```
 
   - `d` vaut `facile`, `moyen` ou `difficile` ;
-  - dans `a`, la première réponse est celle affichée, les suivantes sont des variantes acceptées.
+  - dans `a`, la première réponse est celle affichée, les suivantes sont des variantes acceptées ;
+  - `img` (facultatif) : adresse d'une image sur `upload.wikimedia.org`, téléchargée et servie par le serveur.
+
+- **Logique** : en plus des questions écrites, le serveur génère des suites de nombres au hasard à chaque partie.
 
 - **Pays** : `server/data/geo/countries.json`, un pays par ligne.
   - `alias` liste les autres noms acceptés.
@@ -93,7 +101,7 @@ Ce script vérifie :
   - L'identifiant d'une playlist est le nombre à la fin de `deezer.com/playlist/…`.
   - Juste avant chaque question, le serveur redemande à Deezer une URL d'extrait fraîche (elles expirent), télécharge l'extrait et le sert lui-même.
 
-- **League of Legends** : les données viennent de Data Dragon, les données publiques de Riot, en français. Le serveur prend la dernière version du jeu et la recharge toutes les 12 h.
+- **League of Legends** : les données (splash arts, sorts) viennent de Data Dragon, les données publiques de Riot, en français. Le serveur prend la dernière version du jeu et la recharge toutes les 12 h.
 
 ## Déploiement gratuit
 

@@ -144,7 +144,14 @@ io.on('connection', (socket) => {
     });
     room.game = engine;
     room.phase = 'playing';
-    engine.start();
+    // Préparation de la 1re question (extrait, image) avant de lancer la partie.
+    if (!(await engine.start())) {
+      engine.stop();
+      room.game = undefined;
+      room.phase = 'lobby';
+      io.to(room.code).emit('room:state', rooms.toState(room));
+      return ack({ ok: false, error: 'Impossible de préparer les questions (Deezer ou les images sont injoignables). Réessaie.' });
+    }
     ack({ ok: true });
   });
 
@@ -154,6 +161,11 @@ io.on('connection', (socket) => {
     const game = found?.room.game;
     if (!found || !(game instanceof GameEngine)) return ack({ ok: false, error: 'Pas de partie en cours.' });
     ack(game.answer(found.player.id, text));
+  });
+
+  socket.on('game:pass', () => {
+    const found = rooms.findBySocket(socket.id);
+    if (found?.room.game instanceof GameEngine) found.room.game.pass(found.player.id);
   });
 
   socket.on('game:stop', () =>

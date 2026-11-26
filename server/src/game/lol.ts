@@ -12,14 +12,9 @@ interface Champion {
   name: string; // ex. « Wukong »
   title: string;
 }
-interface Item {
-  id: string;
-  name: string;
-}
 interface LolData {
   version: string;
   champions: Champion[];
-  items: Item[];
   at: number;
 }
 
@@ -32,53 +27,25 @@ async function getJson<T>(url: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-/** Charge (et met en cache 12 h) la liste des champions et des objets dans la dernière version du jeu. */
+/** Charge (et met en cache 12 h) la liste des champions dans la dernière version du jeu. */
 export async function loadLol(): Promise<LolData> {
   if (cache && Date.now() - cache.at < TTL_MS) return cache;
   loading ??= (async () => {
     try {
       const [version] = await getJson<string[]>(`${DDRAGON}/api/versions.json`);
-      const [champs, items] = await Promise.all([
-        getJson<{ data: Record<string, Champion> }>(`${DDRAGON}/cdn/${version}/data/fr_FR/champion.json`),
-        getJson<{ data: Record<string, RawItem> }>(`${DDRAGON}/cdn/${version}/data/fr_FR/item.json`),
-      ]);
+      const champs = await getJson<{ data: Record<string, Champion> }>(`${DDRAGON}/cdn/${version}/data/fr_FR/champion.json`);
       cache = {
         version,
         champions: Object.values(champs.data).map((c) => ({ id: c.id, name: c.name, title: c.title })),
-        items: completedItems(items.data),
         at: Date.now(),
       };
-      console.log(`🎮 LoL ${version} : ${cache.champions.length} champions, ${cache.items.length} objets`);
+      console.log(`🎮 LoL ${version} : ${cache.champions.length} champions`);
       return cache;
     } finally {
       loading = null;
     }
   })();
   return loading;
-}
-
-interface RawItem {
-  name: string;
-  gold?: { total?: number; purchasable?: boolean };
-  maps?: Record<string, boolean>;
-  into?: string[];
-  requiredChampion?: string;
-  requiredAlly?: string;
-  inStore?: boolean;
-  tags?: string[];
-}
-
-/** Objets complets achetables sur la Faille de l'invocateur, un seul par nom. */
-function completedItems(data: Record<string, RawItem>): Item[] {
-  const byName = new Map<string, Item>();
-  for (const [id, it] of Object.entries(data)) {
-    if (!it.maps?.['11'] || !it.gold?.purchasable || it.inStore === false) continue;
-    if ((it.gold.total ?? 0) < 2000 || it.into?.length || it.requiredChampion || it.requiredAlly) continue;
-    if (it.tags?.includes('Consumable') || it.tags?.includes('Trinket')) continue;
-    const name = it.name.replace(/<[^>]+>/g, '').trim();
-    if (name && !byName.has(name)) byName.set(name, { id, name });
-  }
-  return [...byName.values()];
 }
 
 /** Surnoms courants acceptés en plus du nom officiel. */
@@ -110,42 +77,9 @@ export function lolQuestionFactories(mode: LolMode, data: LolData): QuestionFact
   const answersFor = (c: Champion) => [c.name, ...(CHAMPION_ALIASES[c.id] ?? []), c.id];
   const cdn = `${DDRAGON}/cdn/${data.version}`;
 
-  if (mode === 'lol-objet') {
-    const itemNames = new Set(data.items.map((i) => compact(i.name)));
-    return data.items.map((item) => ({
-      difficulty: 'moyen',
-      make: (id) => {
-        let media: string | undefined;
-        const q = {
-          id,
-          answers: [item.name],
-          rejects: itemNames,
-          reveal: { text: item.name, image: undefined as string | undefined },
-          public: { ...base, prompt: 'Comment s’appelle cet objet ?', imageStyle: 'icon' as const, image: undefined as string | undefined },
-          async prepare() {
-            media = registerMedia(await download(`${cdn}/img/item/${item.id}.png`), 'image/png');
-            q.public.image = media;
-          },
-          dispose: () => releaseMedia(media),
-        };
-        return q;
-      },
-    }));
-  }
-
   return data.champions.map((c) => ({
     difficulty: 'moyen',
     make: (id) => {
-      if (mode === 'lol-titre') {
-        return {
-          id,
-          answers: answersFor(c),
-          rejects: championNames,
-          reveal: { text: c.name, detail: c.title },
-          public: { ...base, prompt: `Quel champion est surnommé « ${c.title} » ?` },
-        };
-      }
-
       let media: string | undefined;
       const q = {
         id,

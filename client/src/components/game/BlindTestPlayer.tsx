@@ -5,7 +5,7 @@ import { serverNow } from '../../lib/clock';
 import { SERVER_URL } from '../../lib/socket';
 
 interface Props {
-  /** Chemin de l'extrait (/media/audio/…), connu dès le compte à rebours pour le préchargement. */
+  /** Chemin de l'extrait (/media/…) sur notre serveur. */
   audio: string | undefined;
   phase: GamePhase;
   /** Début de la phase « question » en heure serveur : l'extrait démarre à ce moment-là chez tout le monde. */
@@ -13,7 +13,7 @@ interface Props {
 }
 
 /**
- * Lecteur d'extrait du blind test. Précharge pendant le 3-2-1, démarre au top départ
+ * Lecteur d'extrait du blind test. Charge l'extrait dès l'affichage de la question, démarre au top départ
  * (synchronisé sur l'horloge du serveur) et continue pendant la révélation.
  */
 export function BlindTestPlayer({ audio, phase, phaseStartedAt }: Props) {
@@ -65,7 +65,7 @@ export function BlindTestPlayer({ audio, phase, phaseStartedAt }: Props) {
     void player.play().then(() => setBlocked(false));
   };
 
-  if (blocked && phase !== 'countdown') {
+  if (blocked) {
     return (
       <button className="btn-primary mx-auto flex animate-pop py-4 text-lg" onClick={unblock}>
         🔊 Activer le son de l’extrait

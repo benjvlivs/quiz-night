@@ -34,6 +34,7 @@ export const CULTURE_THEMES = [
   { id: 'jeux-video', label: 'Jeux vidéo', emoji: '🎮' },
   { id: 'musique', label: 'Musique', emoji: '🎵' },
   { id: 'belgique', label: 'Belgique', emoji: '🇧🇪' },
+  { id: 'logique', label: 'Logique', emoji: '🧩' },
 ] as const;
 
 export const BLINDTEST_GENRES = [
@@ -51,8 +52,6 @@ export const BLINDTEST_GENRES = [
 export const LOL_MODES = [
   { id: 'lol-splash', label: 'Splash art zoomé', emoji: '🔍' },
   { id: 'lol-sort', label: 'Sort → champion', emoji: '✨' },
-  { id: 'lol-titre', label: 'Titre → champion', emoji: '📜' },
-  { id: 'lol-objet', label: 'Objets', emoji: '🛡️' },
 ] as const;
 
 export type Avatar = (typeof AVATARS)[number];
@@ -116,6 +115,7 @@ export interface ClientToServerEvents {
   'room:kick': (playerId: string) => void;
   'game:start': (ack: Ack) => void;
   'game:answer': (text: string, ack: (res: AnswerResult) => void) => void;
+  'game:pass': () => void;
   'game:stop': () => void;
   'game:replay': () => void;
   'time:sync': (ack: (serverNow: number) => void) => void;
@@ -129,17 +129,27 @@ export interface ServerToClientEvents {
 
 // --- Partie -------------------------------------------------------------------
 
-export const COUNTDOWN_MS = 3_000;
+/** Petit délai entre l'affichage de la question et le top départ, pour que l'extrait démarre pile en même temps chez tous. */
+export const QUESTION_LEAD_MS = 800;
 export const REVEAL_MS = 5_000;
 export const LEADERBOARD_MS = 7_000;
 export const LEADERBOARD_EVERY = 10;
 
-/** Points selon l'ordre d'arrivée : 1000, 900, 800… jusqu'à 300 minimum. */
-export function pointsForRank(rank: number): number {
-  return Math.max(300, 1000 - 100 * (rank - 1));
+/**
+ * Points d'une bonne réponse, selon la rapidité ET l'ordre d'arrivée :
+ * - rapidité : de 600 (réponse instantanée) à 0 (dernière seconde) ;
+ * - ordre : bonus de 300 pour le 1er, 200 pour le 2e, 100 pour le 3e ;
+ * - socle de 100 points pour toute bonne réponse.
+ * Exemples (question de 20 s) : 1er en 3 s → 910 ; 2e en 5 s → 750 ; 4e en 18 s → 160.
+ */
+export const RANK_BONUS = [300, 200, 100];
+export function pointsFor(rank: number, elapsedMs: number, durationMs: number): number {
+  const speed = Math.max(0, Math.min(1, 1 - elapsedMs / Math.max(1, durationMs)));
+  const raw = 100 + 600 * speed + (RANK_BONUS[rank - 1] ?? 0);
+  return Math.round(raw / 10) * 10;
 }
 
-export type GamePhase = 'countdown' | 'question' | 'reveal' | 'leaderboard' | 'ended';
+export type GamePhase = 'question' | 'reveal' | 'leaderboard' | 'ended';
 
 /** Question telle qu'envoyée aux joueurs : jamais la réponse dedans. */
 export interface PublicQuestion {
@@ -154,7 +164,7 @@ export interface PublicQuestion {
   /** Image zoomée qui se dézoome pendant la question : point de départ du zoom, en % de l'image. */
   zoom?: { x: number; y: number };
   /** Style d'affichage de l'image. */
-  imageStyle?: 'flag' | 'icon' | 'splash';
+  imageStyle?: 'flag' | 'icon' | 'splash' | 'photo';
 }
 
 /** Bonne réponse affichée à la révélation. */
@@ -170,6 +180,8 @@ export interface FoundEntry {
   playerId: string;
   rank: number;
   points: number;
+  /** Temps de réponse en ms depuis le top départ. */
+  timeMs: number;
 }
 
 export interface GameView {
@@ -183,8 +195,14 @@ export interface GameView {
   phaseEndsAt: number;
   /** Joueurs ayant trouvé la question courante, dans l'ordre. */
   found: FoundEntry[];
+  /** Joueurs qui ont passé la question courante. */
+  passed: string[];
   /** Uniquement pendant la révélation. */
   answer: RevealedAnswer | null;
+  /** Révélation : temps restant au moment où la question s'est arrêtée (timer figé). */
+  stoppedRemainingMs?: number;
+  /** Médias de la question suivante, à précharger pendant la révélation / le classement. */
+  next?: { audio?: string; image?: string };
 }
 
 export type AnswerResult = { ok: true; correct: boolean; points?: number; rank?: number } | { ok: false; error: string };

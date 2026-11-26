@@ -12,6 +12,8 @@ import {
 } from '@shared/types';
 import { createBlindtestQuestion, genreTracks, loadBlindtestGenres } from './blindtest';
 import { geoQuestionFactories } from './geo';
+import { logicQuestionFactories } from './logique';
+import { download, registerMedia, releaseMedia } from './media';
 import { loadLol, lolQuestionFactories } from './lol';
 
 export type Level = Exclude<Difficulty, 'melange'>;
@@ -46,6 +48,8 @@ interface RawQuestion {
   q: string;
   a: string[];
   d: Level;
+  /** Image facultative (ex. Wikimedia Commons), servie par notre serveur. */
+  img?: string;
 }
 
 /** Dossier server/data, que le serveur soit lancé depuis la racine ou depuis /server. */
@@ -64,15 +68,31 @@ export function loadQuestionBank() {
       .filter((r) => r.q && Array.isArray(r.a) && r.a.length > 0 && LEVELS.includes(r.d))
       .map((r) => ({
         difficulty: r.d,
-        make: (id) => ({
-          id,
-          answers: r.a,
-          reveal: { text: r.a[0] },
-          public: { category: 'culture', themeLabel: theme.label, themeEmoji: theme.emoji, difficulty: r.d, prompt: r.q },
-        }),
+        make: (id): Question => {
+          const q: Question = {
+            id,
+            answers: r.a,
+            reveal: { text: r.a[0] },
+            public: { category: 'culture', themeLabel: theme.label, themeEmoji: theme.emoji, difficulty: r.d, prompt: r.q },
+          };
+          if (r.img) {
+            const url = r.img;
+            let media: string | undefined;
+            q.public.imageStyle = 'photo';
+            q.prepare = async () => {
+              const buf = await download(url, 1000);
+              media = registerMedia(buf, url.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg');
+              q.public.image = media;
+            };
+            q.dispose = () => releaseMedia(media);
+          }
+          return q;
+        },
       }));
     // Géographie : en plus des questions écrites, drapeaux et capitales de tous les pays.
     if (theme.id === 'geographie') list.push(...geoQuestionFactories(DATA_DIR));
+    // Logique : en plus des énigmes écrites, des suites générées au hasard.
+    if (theme.id === 'logique') list.push(...logicQuestionFactories());
     bank.set(theme.id, list);
   }
   const total = [...bank.values()].reduce((n, l) => n + l.length, 0);

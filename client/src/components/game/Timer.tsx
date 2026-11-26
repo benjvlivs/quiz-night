@@ -7,7 +7,8 @@ export function Timer({ startedAt, endsAt, tick = true }: { startedAt: number; e
   const remaining = useRemaining(endsAt);
   const total = Math.max(1, endsAt - startedAt);
   const ratio = Math.min(1, remaining / total);
-  const seconds = Math.ceil(remaining / 1000);
+  // Avant le top départ (petit délai de synchronisation), le timer reste plein.
+  const seconds = Math.min(Math.ceil(total / 1000), Math.ceil(remaining / 1000));
 
   const lastTick = useRef<number | null>(null);
   useEffect(() => {

@@ -1,9 +1,7 @@
 import type { GameView, PublicPlayer, RoomState } from '@shared/types';
 import { useEffect, useMemo, useRef } from 'react';
-import { useRemaining } from '../../hooks/useRemaining';
 import { play } from '../../lib/sounds';
 import { socket } from '../../lib/socket';
-import { Avatar } from '../Avatar';
 import { AnswerInput } from './AnswerInput';
 import { BlindTestPlayer } from './BlindTestPlayer';
 import { SoundControls } from '../SoundControls';
@@ -11,6 +9,7 @@ import { Podium } from './Podium';
 import { QuestionImage } from './QuestionImage';
 import { mediaUrl } from '../../lib/media';
 import { Ranking } from './Ranking';
+import { Scoreboard } from './Scoreboard';
 import { Timer } from './Timer';
 
 const DIFFICULTY_LABEL = { facile: 'Facile', moyen: 'Moyen', difficile: 'Difficile' } as const;
@@ -29,8 +28,12 @@ export function Game({ state, game, me, onLeave }: Props) {
   useGameSounds(game, me);
   const gains = useLeaderboardGains(game, state.players);
 
+  const passed = game.passed.includes(me);
+  usePreloadNext(game);
+  const playing = game.phase === 'question' || game.phase === 'reveal';
+
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col px-4 pb-10 pt-4 sm:pt-8">
+    <main className="mx-auto flex min-h-screen max-w-5xl flex-col px-4 pb-10 pt-4 sm:pt-8">
       <header className="mb-4 flex items-center justify-between gap-3 text-sm text-slate-400">
         <span className="font-mono">
           Salon <span className="font-bold text-fuchsia-400">{state.code}</span>
@@ -53,76 +56,69 @@ export function Game({ state, game, me, onLeave }: Props) {
         </div>
       </header>
 
-      {/* Toujours au même endroit pour que l'extrait continue entre compte à rebours, question et révélation. */}
-      {game.question?.category === 'blindtest' && (
-        <div className="mb-4">
-          <BlindTestPlayer
-            key={game.index}
-            audio={game.question.audio}
-            phase={game.phase}
-            phaseStartedAt={game.phaseStartedAt}
-          />
+      {playing && game.question && (
+        <div className="grid flex-1 items-start gap-5 lg:grid-cols-[1fr_300px]">
+          <section className="flex flex-col gap-5">
+            {/* Toujours au même endroit pour que l'extrait continue entre question et révélation. */}
+            {game.question.category === 'blindtest' && (
+              <BlindTestPlayer key={game.index} audio={game.question.audio} phase={game.phase} phaseStartedAt={game.phaseStartedAt} />
+            )}
+
+            <div key={`q${game.index}`} className="flex animate-fade-up items-center gap-4">
+              {game.phase === 'question' ? (
+                <Timer startedAt={game.phaseStartedAt} endsAt={game.phaseEndsAt} />
+              ) : (
+                <FrozenTimer remainingMs={game.stoppedRemainingMs ?? 0} />
+              )}
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-violet-300">
+                  {game.question.themeEmoji} {game.question.themeLabel}
+                  {game.question.difficulty && (
+                    <span className="ml-2 text-slate-500">· {DIFFICULTY_LABEL[game.question.difficulty]}</span>
+                  )}
+                </p>
+                <h1 className="mt-1 text-2xl font-bold leading-snug sm:text-3xl">{game.question.prompt}</h1>
+              </div>
+            </div>
+
+            <QuestionImage
+              question={game.question}
+              phase={game.phase}
+              phaseStartedAt={game.phaseStartedAt}
+              phaseEndsAt={game.phaseEndsAt}
+            />
+
+            {game.phase === 'question' ? (
+              <AnswerInput mine={mine} passed={passed} questionKey={questionKey} />
+            ) : (
+              <div className="animate-pop rounded-2xl border border-emerald-400/50 bg-emerald-500/10 p-5 text-center">
+                <p className="text-sm uppercase tracking-wider text-emerald-300/80">La réponse était</p>
+                <div className="mt-2 flex items-center justify-center gap-4">
+                  {game.answer?.image && (
+                    <img src={mediaUrl(game.answer.image)} alt="" className="h-20 w-20 rounded-lg shadow-lg sm:h-24 sm:w-24" />
+                  )}
+                  <div className={game.answer?.image ? 'text-left' : ''}>
+                    <p className="text-3xl font-black text-emerald-300 sm:text-4xl">{game.answer?.text}</p>
+                    {game.answer?.detail && <p className="mt-1 text-lg font-semibold text-emerald-100/90">{game.answer.detail}</p>}
+                  </div>
+                </div>
+                <p className={`mt-3 font-semibold ${mine ? 'text-emerald-200' : 'text-slate-400'}`}>
+                  {mine
+                    ? `✅ Tu as trouvé en ${(mine.timeMs / 1000).toFixed(1).replace('.', ',')} s : +${mine.points} pts (${mine.rank === 1 ? '1er' : `${mine.rank}e`})`
+                    : passed
+                      ? 'Tu as passé cette question ⏭'
+                      : 'Pas trouvé cette fois 😅'}
+                </p>
+              </div>
+            )}
+          </section>
+
+          <Scoreboard players={state.players} game={game} me={me} />
         </div>
       )}
 
-      {game.phase === 'countdown' && <Countdown game={game} />}
-
-      {(game.phase === 'question' || game.phase === 'reveal') && game.question && (
-        <section className="flex flex-1 flex-col gap-5">
-          <div className="flex items-center gap-4">
-            {game.phase === 'question' ? (
-              <Timer startedAt={game.phaseStartedAt} endsAt={game.phaseEndsAt} />
-            ) : (
-              <div className="grid h-24 w-24 shrink-0 place-items-center rounded-full bg-white/5 text-4xl sm:h-28 sm:w-28">
-                {mine ? '🎉' : '⏰'}
-              </div>
-            )}
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-violet-300">
-                {game.question.themeEmoji} {game.question.themeLabel}
-                {game.question.difficulty && (
-                  <span className="ml-2 text-slate-500">· {DIFFICULTY_LABEL[game.question.difficulty]}</span>
-                )}
-              </p>
-              <h1 className="mt-1 text-2xl font-bold leading-snug sm:text-3xl">{game.question.prompt}</h1>
-            </div>
-          </div>
-
-          <QuestionImage
-            question={game.question}
-            phase={game.phase}
-            phaseStartedAt={game.phaseStartedAt}
-            phaseEndsAt={game.phaseEndsAt}
-          />
-
-          {game.phase === 'question' ? (
-            <AnswerInput mine={mine} questionKey={questionKey} />
-          ) : (
-            <div className="animate-pop rounded-2xl border border-emerald-400/50 bg-emerald-500/10 p-5 text-center">
-              <p className="text-sm uppercase tracking-wider text-emerald-300/80">La réponse était</p>
-              <div className="mt-2 flex items-center justify-center gap-4">
-                {game.answer?.image && (
-                  <img src={mediaUrl(game.answer.image)} alt="" className="h-20 w-20 rounded-lg shadow-lg sm:h-24 sm:w-24" />
-                )}
-                <div className={game.answer?.image ? 'text-left' : ''}>
-                  <p className="text-3xl font-black text-emerald-300 sm:text-4xl">{game.answer?.text}</p>
-                  {game.answer?.detail && <p className="mt-1 text-lg font-semibold text-emerald-100/90">{game.answer.detail}</p>}
-                </div>
-              </div>
-              <p className={`mt-3 font-semibold ${mine ? 'text-emerald-200' : 'text-slate-400'}`}>
-                {mine
-                  ? `✅ Tu as trouvé : +${mine.points} pts (${mine.rank === 1 ? '1er' : `${mine.rank}e`})`
-                  : 'Pas trouvé cette fois 😅'}
-              </p>
-            </div>
-          )}
-
-          <PlayersStatus players={state.players} game={game} me={me} />
-        </section>
-      )}
-
       {game.phase === 'leaderboard' && (
-        <section className="card animate-fade-up">
+        <section className="card mx-auto w-full max-w-3xl animate-fade-up">
           <h1 className="mb-4 text-center text-2xl font-black">
             📊 Classement après {game.index} questions
           </h1>
@@ -131,7 +127,7 @@ export function Game({ state, game, me, onLeave }: Props) {
       )}
 
       {game.phase === 'ended' && (
-        <section className="card animate-fade-up">
+        <section className="card mx-auto w-full max-w-3xl animate-fade-up">
           <h1 className="mb-1 text-center text-3xl font-black">🏆 Classement final</h1>
           <p className="text-center text-slate-400">
             {game.total} question{game.total > 1 ? 's' : ''}
@@ -160,69 +156,25 @@ export function Game({ state, game, me, onLeave }: Props) {
   );
 }
 
-/** Écran « Question 4 » avec un 3, 2, 1 avant chaque question. */
-function Countdown({ game }: { game: GameView }) {
-  const remaining = useRemaining(game.phaseEndsAt);
-  // Préchargement de l'image pour qu'elle s'affiche chez tout le monde dès le top départ.
-  const image = game.question?.image;
-  useEffect(() => {
-    if (image) new Image().src = mediaUrl(image);
-  }, [image]);
-  const n = Math.max(1, Math.ceil(remaining / 1000));
-  const last = useRef(0);
-  useEffect(() => {
-    if (n !== last.current && remaining > 0) {
-      last.current = n;
-      play('tick');
-    }
-  }, [n, remaining]);
-
+/** Timer arrêté à la révélation : le temps qu'il restait quand tout le monde a répondu. */
+function FrozenTimer({ remainingMs }: { remainingMs: number }) {
   return (
-    <section className="flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
-      <p className="text-lg font-semibold text-slate-400">
-        Question {game.index} / {game.total}
-      </p>
-      {game.question && (
-        <p className="rounded-full bg-violet-500/20 px-4 py-1.5 font-semibold text-violet-200">
-          {game.question.themeEmoji} {game.question.themeLabel}
-        </p>
-      )}
-      <p key={n} className="animate-pop text-8xl font-black text-fuchsia-400">
-        {n}
-      </p>
-    </section>
+    <div className="grid h-24 w-24 shrink-0 place-items-center rounded-full border-[9px] border-slate-600/60 sm:h-28 sm:w-28">
+      <span className="text-3xl font-black tabular-nums text-slate-300 sm:text-4xl">{Math.ceil(remainingMs / 1000)}</span>
+    </div>
   );
 }
 
-/** Qui a déjà trouvé (sans voir sa réponse) : avatars avec ✅ et ordre d'arrivée. */
-function PlayersStatus({ players, game, me }: { players: PublicPlayer[]; game: GameView; me: string }) {
-  return (
-    <div className="mt-auto flex flex-wrap justify-center gap-3 pt-4">
-      {players.map((p) => {
-        const f = game.found.find((x) => x.playerId === p.id);
-        return (
-          <div key={p.id} className="flex w-16 flex-col items-center gap-1 text-center">
-            <div className="relative">
-              <Avatar emoji={p.avatar} size="sm" dim={!p.connected} />
-              {f && (
-                <span className="absolute -right-2 -top-2 grid h-6 w-6 animate-pop place-items-center rounded-full bg-emerald-500 text-xs font-black text-white ring-2 ring-[#0b0b1a]">
-                  {f.rank}
-                </span>
-              )}
-            </div>
-            <span className={`w-full truncate text-xs ${p.id === me ? 'font-bold text-violet-300' : 'text-slate-400'}`}>
-              {p.pseudo}
-            </span>
-            {game.phase === 'reveal' && (
-              <span className={`text-xs font-bold ${f ? 'text-emerald-400' : 'text-slate-600'}`}>
-                {f ? `+${f.points}` : '0'}
-              </span>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
+/** Précharge l'image (et l'extrait) de la question suivante pendant la révélation. */
+function usePreloadNext(game: GameView) {
+  const image = game.next?.image;
+  const audio = game.next?.audio;
+  useEffect(() => {
+    if (image) new Image().src = mediaUrl(image);
+  }, [image]);
+  useEffect(() => {
+    if (audio) fetch(mediaUrl(audio)).catch(() => {});
+  }, [audio]);
 }
 
 /** Sons liés aux changements de phase et aux joueurs qui trouvent. */

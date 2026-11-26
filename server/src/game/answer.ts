@@ -87,7 +87,7 @@ function matchesOne(input: string, expected: string): boolean {
   // Réponse numérique (date, nombre…) : les chiffres tapés doivent être exactement les bons.
   // « 3,14 », « 3.14 » et « 300 000 » sont acceptés : on recolle les chiffres.
   if (/^\d+$/.test(exp)) {
-    const digits = (normalize(input).match(/\d+/g) ?? []).join('');
+    const digits = (romanToDigits(normalize(input)).match(/\d+/g) ?? []).join('');
     return digits !== '' && digits.replace(/^0+(?=\d)/, '') === exp.replace(/^0+(?=\d)/, '');
   }
 

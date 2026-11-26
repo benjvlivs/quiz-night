@@ -29,6 +29,15 @@ export function QuestionImage({ question, phase, phaseStartedAt, phaseEndsAt }: 
       />
     );
   }
+  if (question.imageStyle === 'photo') {
+    return (
+      <img
+        src={src}
+        alt=""
+        className="mx-auto max-h-64 max-w-full animate-pop rounded-xl shadow-xl ring-1 ring-white/15 sm:max-h-80"
+      />
+    );
+  }
   return (
     <img
       src={src}

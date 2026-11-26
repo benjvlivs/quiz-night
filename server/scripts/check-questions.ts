@@ -48,6 +48,11 @@ const cases: [string, string[], boolean][] = [
   ['ac dc', ['AC/DC'], true],
   ['h2o', ['H2O'], true],
   ['h20', ['H2O'], false],
+  ['i', ['I'], true],
+  ['j', ['I'], false],
+  ['ve', ['Ve'], true],
+  ['2e', ['2', 'Deuxième'], true],
+  ['deuxieme', ['2', 'Deuxième'], true],
 ];
 for (const [input, accepted, expected] of cases) {
   if (isCorrect(input, accepted) !== expected) fail(`« ${input} » vs ${JSON.stringify(accepted)} → attendu ${expected}`);
@@ -80,7 +85,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
   const theme = file.replace('.json', '');
   const list = JSON.parse(readFileSync(path.join(dir, file), 'utf8'));
   summary[theme] = { facile: 0, moyen: 0, difficile: 0 };
-  list.forEach((q: { q: string; a: string[]; d: string }, i: number) => {
+  list.forEach((q: { q: string; a: string[]; d: string; img?: string }, i: number) => {
     const where = `${theme}#${i}`;
     if (!q.q || typeof q.q !== 'string') fail(`${where} : énoncé manquant`);
     if (!Array.isArray(q.a) || q.a.length === 0) fail(`${where} : aucune réponse`);
@@ -94,7 +99,11 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
     }
     if (!isCorrect(q.a?.[0] ?? '', q.a ?? [])) fail(`${where} : la réponse principale n'est pas acceptée`);
     if (/…\s*(non|plutôt)/i.test(q.q)) fail(`${where} : énoncé brouillon « ${q.q} »`);
-    const key = q.q.toLowerCase().trim();
+    if ('img' in q && !/^https:\/\/upload\.wikimedia\.org\/.+\.(jpe?g|png)$/i.test(String((q as { img?: string }).img))) {
+      fail(`${where} : image invalide`);
+    }
+    // Plusieurs questions illustrées partagent le même énoncé (« Qui a peint ce tableau ? ») : l'image les distingue.
+    const key = `${q.q.toLowerCase().trim()}|${q.img ?? ''}`;
     if (seen.has(key)) fail(`${where} : doublon de ${seen.get(key)}`);
     seen.set(key, where);
   });

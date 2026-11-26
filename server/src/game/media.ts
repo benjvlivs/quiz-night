@@ -21,7 +21,8 @@ export function releaseMedia(path: string | undefined) {
 
 /** Télécharge un fichier distant (image, extrait…) avec un délai max. */
 export async function download(url: string, minBytes = 100): Promise<Buffer> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(8_000) });
+  // Wikimedia exige un User-Agent qui identifie l'application.
+  const res = await fetch(url, { signal: AbortSignal.timeout(8_000), headers: { 'User-Agent': 'QuizEntrePotes/1.0 (quiz multijoueur)' } });
   if (!res.ok) throw new Error(`${res.status} sur ${url}`);
   const buf = Buffer.from(await res.arrayBuffer());
   if (buf.length < minBytes) throw new Error(`Fichier vide : ${url}`);

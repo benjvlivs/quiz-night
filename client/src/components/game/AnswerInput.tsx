@@ -4,7 +4,7 @@ import { play } from '../../lib/sounds';
 import { socket } from '../../lib/socket';
 
 /** Champ de réponse : essais illimités, rouge si faux, vert et verrouillé si juste. */
-export function AnswerInput({ mine, questionKey }: { mine: FoundEntry | undefined; questionKey: string }) {
+export function AnswerInput({ mine, passed, questionKey }: { mine: FoundEntry | undefined; passed: boolean; questionKey: string }) {
   const [text, setText] = useState('');
   const [wrong, setWrong] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
@@ -38,6 +38,14 @@ export function AnswerInput({ mine, questionKey }: { mine: FoundEntry | undefine
     });
   };
 
+  if (passed) {
+    return (
+      <div className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-center text-lg font-semibold text-slate-400">
+        ⏭ Tu as passé : on attend les autres…
+      </div>
+    );
+  }
+
   if (mine) {
     return (
       <div className="animate-pop rounded-2xl border-2 border-emerald-400 bg-emerald-500/20 px-5 py-4 text-center text-xl font-bold text-emerald-300">
@@ -67,6 +75,16 @@ export function AnswerInput({ mine, questionKey }: { mine: FoundEntry | undefine
         />
         <button className="btn-primary px-6" disabled={!text.trim() || pending}>
           OK
+        </button>
+        <button
+          type="button"
+          className="btn-secondary px-4"
+          title="Passer cette question (elle s'arrête quand tout le monde a trouvé ou passé)"
+          onClick={() => socket.emit('game:pass')}
+          aria-label="Passer"
+        >
+          <span className="hidden sm:inline">Passer</span>
+          <span className="sm:hidden">⏭</span>
         </button>
       </div>
       <p className="h-5 text-sm text-rose-400">

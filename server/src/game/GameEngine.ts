@@ -1,9 +1,9 @@
 import {
-  COUNTDOWN_MS,
   LEADERBOARD_EVERY,
   LEADERBOARD_MS,
+  QUESTION_LEAD_MS,
   REVEAL_MS,
-  pointsForRank,
+  pointsFor,
   type AnswerResult,
   type FoundEntry,
   type GamePhase,
@@ -13,28 +13,34 @@ import type { Room } from '../rooms/RoomManager';
 import { isCorrect } from './answer';
 import type { Question } from './questions';
 
-/** Accélère les pauses (compte à rebours, révélation, classement) — uniquement pour les tests. */
+/** Accélère les pauses (révélation, classement) — uniquement pour les tests. */
 const SPEED = Math.max(1, Number(process.env.GAME_SPEED) || 1);
 
 /** Nombre max d'essais par joueur et par question (anti-spam). */
 const MAX_ATTEMPTS = 40;
-/** Attente max de la préparation d'une question (extrait audio) à la fin du compte à rebours. */
+/** Attente max de la préparation d'une question (extrait audio, image). */
 const PREPARE_TIMEOUT_MS = 10_000;
 
 /**
  * Déroulé d'une partie, entièrement piloté par le serveur :
- * countdown → question → reveal → (leaderboard toutes les 10) → … → ended
+ * question → révélation → (classement toutes les 10) → question suivante… → fin.
+ * La question suivante est préparée (extrait, image) pendant qu'on joue la courante.
  */
 export class GameEngine {
-  private phase: GamePhase = 'countdown';
+  private phase: GamePhase = 'question';
   private index = 0; // 0-based
   private phaseStartedAt = 0;
   private phaseEndsAt = 0;
+  private stoppedRemainingMs?: number;
   private timer?: NodeJS.Timeout;
   private found: FoundEntry[] = [];
+  private passed = new Set<string>();
   private attempts = new Map<string, number>();
   private prepared = new Map<Question, Promise<boolean>>();
+  private ready = new Set<Question>();
   private stopped = false;
+  /** Incrémenté à chaque changement de phase : invalide les suites asynchrones périmées. */
+  private step = 0;
 
   constructor(
     private room: Room,
@@ -42,14 +48,21 @@ export class GameEngine {
     private broadcast: (view: GameView) => void,
   ) {}
 
-  get current(): Question {
+  get current(): Question | undefined {
     return this.questions[this.index];
   }
 
-  start() {
+  private get durationMs() {
+    return this.room.settings.timePerQuestion * 1000;
+  }
+
+  /** Prépare la première question jouable puis la lance. Faux si aucune n'est jouable. */
+  async start(): Promise<boolean> {
     for (const p of this.room.players.values()) p.score = 0;
     this.index = 0;
-    this.startCountdown();
+    if (!(await this.ensurePlayable(0))) return false;
+    this.enterQuestion();
+    return true;
   }
 
   stop() {
@@ -65,60 +78,71 @@ export class GameEngine {
 
   view(): GameView {
     const q = this.current;
-    let question: GameView['question'] = null;
-    if (q && (this.phase === 'countdown' || this.phase === 'question' || this.phase === 'reveal')) {
-      // Pendant le compte à rebours : le thème, l'extrait et l'image à précharger (pour que tout le
-      // monde les ait au top départ), mais pas encore l'énoncé.
-      question = this.phase === 'countdown' ? { ...q.public, prompt: '' } : q.public;
-    }
+    const next = this.questions[this.index + 1];
+    const showNext = (this.phase === 'reveal' || this.phase === 'leaderboard') && next && this.ready.has(next);
     return {
       phase: this.phase,
       index: this.index + 1,
       total: this.questions.length,
-      question,
+      question: q && (this.phase === 'question' || this.phase === 'reveal') ? q.public : null,
       phaseStartedAt: this.phaseStartedAt,
       phaseEndsAt: this.phaseEndsAt,
       found: this.found,
+      passed: [...this.passed],
       answer: this.phase === 'reveal' && q ? q.reveal : null,
+      stoppedRemainingMs: this.phase === 'reveal' ? this.stoppedRemainingMs : undefined,
+      next: showNext ? { audio: next.public.audio, image: next.public.image } : undefined,
     };
   }
 
   answer(playerId: string, text: string): AnswerResult {
-    if (this.phase !== 'question' || Date.now() > this.phaseEndsAt) {
-      return { ok: false, error: 'Trop tard !' };
-    }
+    const q = this.current;
+    if (!q || this.phase !== 'question' || Date.now() > this.phaseEndsAt) return { ok: false, error: 'Trop tard !' };
     if (!this.room.players.has(playerId)) return { ok: false, error: 'Joueur inconnu.' };
     if (this.found.some((f) => f.playerId === playerId)) return { ok: false, error: 'Tu as déjà trouvé.' };
+    if (this.passed.has(playerId)) return { ok: false, error: 'Tu as passé cette question.' };
 
     const n = (this.attempts.get(playerId) ?? 0) + 1;
     this.attempts.set(playerId, n);
     if (n > MAX_ATTEMPTS) return { ok: false, error: "Trop d'essais." };
 
     const input = String(text ?? '').slice(0, 100);
-    if (!isCorrect(input, this.current.answers, this.current.rejects)) return { ok: true, correct: false };
+    if (!isCorrect(input, q.answers, q.rejects)) return { ok: true, correct: false };
 
     const rank = this.found.length + 1;
-    const points = pointsForRank(rank);
-    this.found.push({ playerId, rank, points });
+    const timeMs = Math.max(0, Date.now() - this.phaseStartedAt);
+    const points = pointsFor(rank, timeMs, this.durationMs);
+    this.found.push({ playerId, rank, points, timeMs });
     this.room.players.get(playerId)!.score += points;
 
-    if (this.everyoneFound()) this.enter('reveal', REVEAL_MS / SPEED);
+    if (this.everyoneDone()) this.reveal();
     else this.emit();
     return { ok: true, correct: true, points, rank };
   }
 
+  /** Le joueur abandonne la question (elle s'arrête quand tout le monde a trouvé ou passé). */
+  pass(playerId: string) {
+    if (this.phase !== 'question' || !this.room.players.has(playerId)) return;
+    if (this.found.some((f) => f.playerId === playerId) || this.passed.has(playerId)) return;
+    this.passed.add(playerId);
+    if (this.everyoneDone()) this.reveal();
+    else this.emit();
+  }
+
   /** À appeler quand un joueur se (dé)connecte : la question peut se terminer plus tôt. */
   onPlayersChanged() {
-    if (this.phase === 'question' && this.found.length > 0 && this.everyoneFound()) {
-      this.enter('reveal', REVEAL_MS / SPEED);
-    }
+    if (this.phase === 'question' && this.found.length + this.passed.size > 0 && this.everyoneDone()) this.reveal();
   }
 
   // --- interne ---------------------------------------------------------------
 
-  private everyoneFound(): boolean {
+  /** Tout joueur connecté a trouvé ou passé. */
+  private everyoneDone(): boolean {
     const connected = [...this.room.players.values()].filter((p) => p.socketId);
-    return connected.length > 0 && connected.every((p) => this.found.some((f) => f.playerId === p.id));
+    return (
+      connected.length > 0 &&
+      connected.every((p) => this.passed.has(p.id) || this.found.some((f) => f.playerId === p.id))
+    );
   }
 
   /** Lance (une seule fois) la préparation d'une question ; résout à true si elle est jouable. */
@@ -126,58 +150,64 @@ export class GameEngine {
     if (!q) return Promise.resolve(false);
     let p = this.prepared.get(q);
     if (!p) {
-      p = q.prepare
-        ? q.prepare().then(
-            () => true,
-            (err) => {
-              console.warn('⚠️ Question impossible à préparer, on la saute :', (err as Error).message);
-              return false;
-            },
-          )
-        : Promise.resolve(true);
+      p = (q.prepare ? q.prepare() : Promise.resolve()).then(
+        () => {
+          this.ready.add(q);
+          // Média prêt pendant la révélation : on renvoie l'état pour que les joueurs le préchargent.
+          if (!this.stopped && this.questions[this.index + 1] === q && this.phase !== 'question') this.emit();
+          return true;
+        },
+        (err) => {
+          console.warn('⚠️ Question impossible à préparer, on la saute :', (err as Error).message);
+          return false;
+        },
+      );
       this.prepared.set(q, p);
     }
     return p;
   }
 
-  private startCountdown() {
-    this.enter('countdown', COUNTDOWN_MS / SPEED, false);
-    const q = this.current;
-    // Dès que l'extrait est prêt, on renvoie l'état pour que les joueurs le préchargent.
-    void this.prepare(q).then((ok) => {
-      if (ok && !this.stopped && this.current === q && this.phase === 'countdown') this.emit();
-    });
-    this.timer = setTimeout(() => void this.afterCountdown(q), COUNTDOWN_MS / SPEED);
+  /**
+   * Attend que la question à la position `at` soit prête ; retire celles qui ne le seront jamais.
+   * Vrai si une question jouable se trouve à cette position.
+   */
+  private async ensurePlayable(at: number): Promise<boolean> {
+    while (this.questions[at]) {
+      const q = this.questions[at];
+      const timeout = new Promise<boolean>((r) => setTimeout(() => r(false), PREPARE_TIMEOUT_MS));
+      if (await Promise.race([this.prepare(q), timeout])) return !this.stopped;
+      if (this.stopped) return false;
+      q.dispose?.();
+      this.questions.splice(at, 1);
+    }
+    return false;
   }
 
-  private async afterCountdown(q: Question) {
-    const timeout = new Promise<boolean>((r) => setTimeout(() => r(false), PREPARE_TIMEOUT_MS));
-    const ok = await Promise.race([this.prepare(q), timeout]);
-    if (this.stopped || this.current !== q || this.phase !== 'countdown') return;
-
-    if (!ok) {
-      // Question injouable (ex. Deezer indisponible) : on la retire et on enchaîne.
-      q.dispose?.();
-      this.questions.splice(this.index, 1);
-      if (this.index >= this.questions.length) return this.enter('ended', 0);
-      return this.startCountdown();
-    }
-    this.enter('question', this.room.settings.timePerQuestion * 1000);
+  private enterQuestion() {
+    this.found = [];
+    this.passed.clear();
+    this.attempts.clear();
+    this.stoppedRemainingMs = undefined;
+    this.enter('question', this.durationMs, QUESTION_LEAD_MS);
     // Préparation anticipée de la question suivante pendant qu'on joue celle-ci.
     void this.prepare(this.questions[this.index + 1]);
   }
 
-  private enter(phase: GamePhase, durationMs: number, schedule = true) {
+  private reveal() {
+    // Timer figé : temps qu'il restait quand la question s'est arrêtée.
+    this.stoppedRemainingMs = Math.min(this.durationMs, Math.max(0, this.phaseEndsAt - Date.now()));
+    this.enter('reveal', REVEAL_MS / SPEED);
+  }
+
+  /** `leadMs` : la phase démarre un peu plus tard que maintenant (top départ synchronisé). */
+  private enter(phase: GamePhase, durationMs: number, leadMs = 0) {
     if (this.stopped) return;
+    this.step++;
     clearTimeout(this.timer);
     this.phase = phase;
-    this.phaseStartedAt = Date.now();
+    this.phaseStartedAt = Date.now() + leadMs;
     this.phaseEndsAt = this.phaseStartedAt + durationMs;
 
-    if (phase === 'countdown') {
-      this.found = [];
-      this.attempts.clear();
-    }
     if (phase === 'ended') {
       this.room.phase = 'ended';
       for (const q of this.questions) q.dispose?.();
@@ -185,28 +215,33 @@ export class GameEngine {
       return;
     }
     this.emit();
-    if (schedule) this.timer = setTimeout(() => this.next(), durationMs);
+    this.timer = setTimeout(() => this.next(), leadMs + durationMs);
   }
 
   private next() {
     const isLast = this.index >= this.questions.length - 1;
     switch (this.phase) {
       case 'question':
-        return this.enter('reveal', REVEAL_MS / SPEED);
+        return this.reveal();
       case 'reveal':
         if (isLast) return this.enter('ended', 0);
         if ((this.index + 1) % LEADERBOARD_EVERY === 0) return this.enter('leaderboard', LEADERBOARD_MS / SPEED);
-        return this.nextQuestion();
+        return void this.nextQuestion();
       case 'leaderboard':
-        return this.nextQuestion();
+        return void this.nextQuestion();
     }
   }
 
-  private nextQuestion() {
-    // L'extrait de la question terminée n'est plus utile.
+  private async nextQuestion() {
+    const step = this.step;
+    // On reste sur la révélation/le classement tant que la question suivante n'est pas prête.
+    const ok = await this.ensurePlayable(this.index + 1);
+    if (this.stopped || step !== this.step) return;
+    if (!ok) return this.enter('ended', 0);
+    // L'extrait/l'image de la question terminée n'est plus utile.
     this.current?.dispose?.();
     this.index++;
-    this.startCountdown();
+    this.enterQuestion();
   }
 
   private emit() {
