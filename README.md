@@ -25,6 +25,12 @@ N'utilise pas « Dupliquer l'onglet » : le navigateur copierait l'identité du 
 
 Pour tester depuis ton téléphone sur le même Wi-Fi, ouvre `http://IP-DE-TON-PC:5173`.
 
-## Déploiement
+## Déploiement (gratuit)
 
-Le guide complet (Vercel + Render) arrive à l'étape 5.
+1. **Serveur sur Render** : New → Blueprint → choisir ce dépôt → Apply (utilise `render.yaml`).
+   Noter l'URL obtenue, par ex. `https://quiz-night.onrender.com`.
+2. **Site sur Vercel** : Add New → Project → importer ce dépôt (la config vient de `vercel.json`).
+   Dans *Environment Variables*, ajouter `VITE_SERVER_URL` = l'URL Render, puis Deploy.
+
+Le serveur accepte automatiquement les sites `*.vercel.app`. Pour un autre domaine, ajoute-le
+dans la variable `CLIENT_ORIGIN` sur Render.

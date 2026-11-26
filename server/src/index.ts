@@ -6,10 +6,14 @@ import { MIN_PLAYERS, type ClientToServerEvents, type ServerToClientEvents } fro
 import { RoomError, RoomManager, type Room } from './rooms/RoomManager';
 
 const PORT = Number(process.env.PORT) || 3001;
-// Origines autorisées (séparées par des virgules). En local : le serveur Vite.
-const CLIENT_ORIGINS = (process.env.CLIENT_ORIGIN ?? 'http://localhost:5173')
-  .split(',')
-  .map((o) => o.trim());
+// Origines autorisées : le client local, n'importe quel site *.vercel.app,
+// et d'éventuelles origines en plus via CLIENT_ORIGIN (séparées par des virgules).
+const CLIENT_ORIGINS: (string | RegExp)[] = [
+  /^http:\/\/localhost:\d+$/,
+  /^http:\/\/(192\.168|10)\.\d+\.\d+\.\d+:\d+$/,
+  /^https:\/\/[a-z0-9-]+\.vercel\.app$/,
+  ...(process.env.CLIENT_ORIGIN ?? '').split(',').map((o) => o.trim()).filter(Boolean),
+];
 
 const app = express();
 app.use(cors({ origin: CLIENT_ORIGINS }));
