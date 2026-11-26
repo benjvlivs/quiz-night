@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { compact, isCorrect } from '../src/game/answer';
+import { acceptedAnswers, cleanTitle } from '../src/game/blindtest';
 import { DATA_DIR } from '../src/game/questions';
 
 let errors = 0;
@@ -51,6 +52,24 @@ for (const [input, accepted, expected] of cases) {
   if (isCorrect(input, accepted) !== expected) fail(`« ${input} » vs ${JSON.stringify(accepted)} → attendu ${expected}`);
 }
 
+// --- Réponses du blind test ---------------------------------------------------
+const T = (title: string, artist: string, c: string[] = []) => acceptedAnswers({ id: 1, title, artist }, c);
+const btCases: [string[], string, boolean][] = [
+  [T('Comme toi', 'Jean-Jacques Goldman'), 'goldman', true],
+  [T('Comme toi', 'Jean-Jacques Goldman'), 'comme toi', true],
+  [T('Get Lucky (feat. Pharrell Williams)', 'Daft Punk'), 'get lucky', true],
+  [T('Get Lucky', 'Daft Punk'), 'punk', false],
+  [T('Uptown Funk', 'Mark Ronson', ['Mark Ronson', 'Bruno Mars']), 'bruno mars', true],
+  [T('Uptown Funk', 'Mark Ronson', ['Mark Ronson', 'Bruno Mars']), 'mars', false],
+  [T('Bohemian Rhapsody - Remastered 2011', 'Queen'), 'bohemian rapsody', true],
+  [T('Dommage', 'Bigflo & Oli'), 'bigflo', true],
+  [T('Uranus', 'PNL'), 'pnl', true],
+];
+for (const [accepted, input, expected] of btCases) {
+  if (isCorrect(input, accepted) !== expected) fail(`Blind test : « ${input} » vs ${JSON.stringify(accepted)} → attendu ${expected}`);
+}
+if (cleanTitle('Je danse le Mia (Remix)') !== 'Je danse le Mia') fail('cleanTitle ne retire pas les parenthèses');
+
 // --- Contrôle des fichiers ---------------------------------------------------
 const dir = path.join(DATA_DIR, 'culture');
 const seen = new Map<string, string>();
@@ -81,7 +100,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
 }
 
 console.table(summary);
-console.log(`${seen.size} questions, ${cases.length} tests de réponses.`);
+console.log(`${seen.size} questions, ${cases.length + btCases.length} tests de réponses.`);
 if (errors) {
   console.error(`\n${errors} erreur(s).`);
   process.exit(1);

@@ -133,11 +133,22 @@ export type GamePhase = 'countdown' | 'question' | 'reveal' | 'leaderboard' | 'e
 
 /** Question telle qu'envoyée aux joueurs : jamais la réponse dedans. */
 export interface PublicQuestion {
-  category: 'culture';
+  category: 'culture' | 'blindtest';
   themeLabel: string;
   themeEmoji: string;
-  difficulty: Exclude<Difficulty, 'melange'>;
+  difficulty?: Exclude<Difficulty, 'melange'>;
   prompt: string;
+  image?: string;
+  /** Blind test : chemin de l'extrait sur notre serveur (/media/audio/…), à préfixer par l'URL du serveur. */
+  audio?: string;
+}
+
+/** Bonne réponse affichée à la révélation. */
+export interface RevealedAnswer {
+  text: string;
+  /** Ex. l'artiste pour le blind test. */
+  detail?: string;
+  /** Ex. la pochette de l'album. */
   image?: string;
 }
 
@@ -159,7 +170,7 @@ export interface GameView {
   /** Joueurs ayant trouvé la question courante, dans l'ordre. */
   found: FoundEntry[];
   /** Uniquement pendant la révélation. */
-  answer: string | null;
+  answer: RevealedAnswer | null;
 }
 
 export type AnswerResult = { ok: true; correct: boolean; points?: number; rank?: number } | { ok: false; error: string };

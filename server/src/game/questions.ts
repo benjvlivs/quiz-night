@@ -1,6 +1,15 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { CULTURE_THEMES, type CultureTheme, type Difficulty, type GameSettings, type PublicQuestion } from '@shared/types';
+import {
+  CULTURE_THEMES,
+  type BlindtestGenre,
+  type CultureTheme,
+  type Difficulty,
+  type GameSettings,
+  type PublicQuestion,
+  type RevealedAnswer,
+} from '@shared/types';
+import { createBlindtestQuestion, genreTracks, loadBlindtestGenres } from './blindtest';
 
 type Level = Exclude<Difficulty, 'melange'>;
 const LEVELS: Level[] = ['facile', 'moyen', 'difficile'];
@@ -9,8 +18,14 @@ const LEVELS: Level[] = ['facile', 'moyen', 'difficile'];
 export interface Question {
   id: string;
   public: PublicQuestion;
-  /** Réponse affichée à la révélation, puis variantes acceptées. */
+  /** Réponses acceptées. */
   answers: string[];
+  /** Ce qui est affiché à la révélation. */
+  reveal: RevealedAnswer;
+  /** Préparation juste avant la question (ex. récupérer l'extrait audio). */
+  prepare?: () => Promise<void>;
+  /** Libère les ressources (ex. l'extrait audio en mémoire). */
+  dispose?: () => void;
 }
 
 interface RawQuestion {
@@ -36,6 +51,7 @@ export function loadQuestionBank() {
       .map((r, i) => ({
         id: `${theme.id}-${i}`,
         answers: r.a,
+        reveal: { text: r.a[0] },
         public: {
           category: 'culture' as const,
           themeLabel: theme.label,
@@ -48,6 +64,7 @@ export function loadQuestionBank() {
   }
   const total = [...bank.values()].reduce((n, l) => n + l.length, 0);
   console.log(`📚 ${total} questions de culture G chargées (${bank.size} thèmes)`);
+  loadBlindtestGenres(DATA_DIR);
 }
 
 export function availableThemes(): CultureTheme[] {
@@ -76,28 +93,76 @@ function themePool(theme: CultureTheme, difficulty: Difficulty): Question[] {
   return order.flatMap((lvl) => shuffle(all.filter((q) => q.public.difficulty === lvl)));
 }
 
-/** Génère la liste de questions de la partie : parts égales par thème coché, sans doublons, mélangée. */
-export function buildQuestionList(settings: GameSettings): Question[] {
-  const themes = settings.cultureThemes.filter((t) => bank.has(t));
-  if (themes.length === 0) return [];
+/**
+ * Ordonne les morceaux non encore joués en évitant d'entendre deux fois le même artiste :
+ * d'abord un morceau par artiste nouveau, puis les autres si on en manque.
+ */
+function pickTracks<T extends { id: number; artist: string }>(tracks: T[], usedIds: Set<number>, usedArtists: Set<string>): T[] {
+  const seen = new Set(usedArtists);
+  const first: T[] = [];
+  const rest: T[] = [];
+  for (const t of shuffle(tracks.filter((t) => !usedIds.has(t.id)))) {
+    const artist = t.artist.toLowerCase();
+    if (seen.has(artist)) rest.push(t);
+    else {
+      seen.add(artist);
+      first.push(t);
+    }
+  }
+  return [...first, ...rest];
+}
 
-  const pools = new Map(themes.map((t) => [t, themePool(t, settings.difficulty)]));
+/**
+ * Génère la liste de questions de la partie : parts égales entre tous les thèmes et genres cochés,
+ * sans doublons, mélangée. Les extraits audio ne sont récupérés qu'au moment de chaque question.
+ */
+export async function buildQuestionList(settings: GameSettings): Promise<Question[]> {
+  type Item = { key: string; take: (n: number) => Question[]; left: () => number };
+  const items: Item[] = [];
+
+  for (const t of settings.cultureThemes.filter((t) => bank.has(t))) {
+    const pool = themePool(t, settings.difficulty);
+    items.push({ key: t, take: (n) => pool.splice(0, n), left: () => pool.length });
+  }
+
+  const genres: BlindtestGenre[] = settings.blindtestGenres;
+  const trackLists = await Promise.all(genres.map((g) => genreTracks(g)));
+  const usedIds = new Set<number>();
+  const usedArtists = new Set<string>();
+  let btIndex = 0;
+  genres.forEach((genre, gi) => {
+    const all = trackLists[gi];
+    if (all.length === 0) return;
+    items.push({
+      key: genre,
+      left: () => all.filter((t) => !usedIds.has(t.id)).length,
+      take: (n) => {
+        const ordered = pickTracks(all, usedIds, usedArtists);
+        const chosen = ordered.slice(0, n);
+        chosen.forEach((t) => {
+          usedIds.add(t.id);
+          usedArtists.add(t.artist.toLowerCase());
+        });
+        // Réserve : morceaux du même genre à utiliser si un extrait est indisponible.
+        const spares = ordered.slice(n);
+        return chosen.map((t) => createBlindtestQuestion(genre, t, shuffle(spares).slice(0, 5), btIndex++));
+      },
+    });
+  });
+
   const picked: Question[] = [];
   let remaining: number = settings.questionCount;
-  let active = shuffle(themes);
-
-  // Tours successifs : chaque thème encore fourni donne sa part ; si un thème est à sec,
-  // les autres complètent.
+  let active = shuffle(items);
+  // Tours successifs : chaque élément encore fourni donne sa part ; si l'un est à sec, les autres complètent.
   while (remaining > 0 && active.length > 0) {
     const share = Math.max(1, Math.floor(remaining / active.length));
-    for (const t of active) {
+    for (const item of active) {
       if (remaining === 0) break;
-      const pool = pools.get(t)!;
-      const taken = pool.splice(0, Math.min(share, remaining));
+      const taken = item.take(Math.min(share, remaining));
       picked.push(...taken);
       remaining -= taken.length;
     }
-    active = active.filter((t) => pools.get(t)!.length > 0);
+    active = active.filter((i) => i.left() > 0);
   }
 
   return shuffle(picked);

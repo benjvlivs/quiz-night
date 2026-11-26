@@ -14,6 +14,7 @@ export function Lobby({ state, me, onLeave }: Props) {
   const isHost = state.hostId === me;
   const [copied, setCopied] = useState<'code' | 'link' | null>(null);
   const [error, setError] = useState('');
+  const [starting, setStarting] = useState(false);
   const link = `${location.origin}/salon/${state.code}`;
   const connectedCount = state.players.filter((p) => p.connected).length;
   const hasContent = state.settings.cultureThemes.length + state.settings.blindtestGenres.length > 0;
@@ -35,7 +36,11 @@ export function Lobby({ state, me, onLeave }: Props) {
 
   const start = () => {
     setError('');
-    socket.emit('game:start', (res) => !res.ok && setError(res.error));
+    setStarting(true);
+    socket.emit('game:start', (res) => {
+      setStarting(false);
+      if (!res.ok) setError(res.error);
+    });
   };
 
   return (
@@ -116,8 +121,8 @@ export function Lobby({ state, me, onLeave }: Props) {
         {error && <p className="mb-3 text-rose-400">{error}</p>}
         {isHost ? (
           <>
-            <button className="btn-primary w-full max-w-sm py-4 text-xl" disabled={!canStart} onClick={start}>
-              🚀 Lancer la partie
+            <button className="btn-primary w-full max-w-sm py-4 text-xl" disabled={!canStart || starting} onClick={start}>
+              {starting ? '⏳ Préparation…' : '🚀 Lancer la partie'}
             </button>
             {!canStart && (
               <p className="mt-2 text-sm text-slate-500">

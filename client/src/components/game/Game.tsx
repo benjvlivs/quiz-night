@@ -5,6 +5,7 @@ import { play } from '../../lib/sounds';
 import { socket } from '../../lib/socket';
 import { Avatar } from '../Avatar';
 import { AnswerInput } from './AnswerInput';
+import { BlindTestPlayer } from './BlindTestPlayer';
 import { Ranking } from './Ranking';
 import { Timer } from './Timer';
 
@@ -47,6 +48,18 @@ export function Game({ state, game, me, onLeave }: Props) {
         )}
       </header>
 
+      {/* Toujours au même endroit pour que l'extrait continue entre compte à rebours, question et révélation. */}
+      {game.question?.category === 'blindtest' && (
+        <div className="mb-4">
+          <BlindTestPlayer
+            key={game.index}
+            audio={game.question.audio}
+            phase={game.phase}
+            phaseStartedAt={game.phaseStartedAt}
+          />
+        </div>
+      )}
+
       {game.phase === 'countdown' && <Countdown game={game} />}
 
       {(game.phase === 'question' || game.phase === 'reveal') && game.question && (
@@ -62,7 +75,9 @@ export function Game({ state, game, me, onLeave }: Props) {
             <div className="min-w-0">
               <p className="text-sm font-semibold text-violet-300">
                 {game.question.themeEmoji} {game.question.themeLabel}
-                <span className="ml-2 text-slate-500">· {DIFFICULTY_LABEL[game.question.difficulty]}</span>
+                {game.question.difficulty && (
+                  <span className="ml-2 text-slate-500">· {DIFFICULTY_LABEL[game.question.difficulty]}</span>
+                )}
               </p>
               <h1 className="mt-1 text-2xl font-bold leading-snug sm:text-3xl">{game.question.prompt}</h1>
             </div>
@@ -77,7 +92,15 @@ export function Game({ state, game, me, onLeave }: Props) {
           ) : (
             <div className="animate-pop rounded-2xl border border-emerald-400/50 bg-emerald-500/10 p-5 text-center">
               <p className="text-sm uppercase tracking-wider text-emerald-300/80">La réponse était</p>
-              <p className="mt-1 text-3xl font-black text-emerald-300 sm:text-4xl">{game.answer}</p>
+              <div className="mt-2 flex items-center justify-center gap-4">
+                {game.answer?.image && (
+                  <img src={game.answer.image} alt="" className="h-20 w-20 rounded-lg shadow-lg sm:h-24 sm:w-24" />
+                )}
+                <div className={game.answer?.image ? 'text-left' : ''}>
+                  <p className="text-3xl font-black text-emerald-300 sm:text-4xl">{game.answer?.text}</p>
+                  {game.answer?.detail && <p className="mt-1 text-lg font-semibold text-emerald-100/90">{game.answer.detail}</p>}
+                </div>
+              </div>
               <p className={`mt-3 font-semibold ${mine ? 'text-emerald-200' : 'text-slate-400'}`}>
                 {mine
                   ? `✅ Tu as trouvé : +${mine.points} pts (${mine.rank === 1 ? '1er' : `${mine.rank}e`})`

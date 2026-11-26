@@ -4,7 +4,8 @@ import express from 'express';
 import { Server } from 'socket.io';
 import { MIN_PLAYERS, type ClientToServerEvents, type ServerToClientEvents } from '@shared/types';
 import { GameEngine } from './game/GameEngine';
-import { buildQuestionList, loadQuestionBank } from './game/questions';
+import { serveAudio } from './game/media';
+import { buildQuestionList, loadQuestionBank, type Question } from './game/questions';
 import { RoomError, RoomManager, type Room } from './rooms/RoomManager';
 
 loadQuestionBank();
@@ -24,11 +25,15 @@ app.use(cors({ origin: CLIENT_ORIGINS }));
 app.get('/health', (_req, res) => {
   res.json({ ok: true });
 });
+app.get('/media/audio/:token', serveAudio);
 
 const httpServer = createServer(app);
 const io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
   cors: { origin: CLIENT_ORIGINS },
 });
+
+/** Salons dont la partie est en cours de préparation (évite un double lancement). */
+const starting = new Set<string>();
 
 const rooms = new RoomManager((room: Room) => {
   io.to(room.code).emit('room:state', rooms.toState(room));
@@ -100,32 +105,48 @@ io.on('connection', (socket) => {
     s?.leave(room.code);
   });
 
-  socket.on('game:start', (ack) =>
-    safe(ack, () => {
-      const room = rooms.requireHost(socket.id);
+  socket.on('game:start', async (ack) => {
+    if (typeof ack !== 'function') return;
+    let room: Room;
+    try {
+      room = rooms.requireHost(socket.id);
       const connected = [...room.players.values()].filter((p) => p.socketId).length;
       if (connected < MIN_PLAYERS) throw new RoomError(`Il faut au moins ${MIN_PLAYERS} joueurs connectés.`);
       const { cultureThemes, blindtestGenres } = room.settings;
       if (cultureThemes.length + blindtestGenres.length === 0) {
         throw new RoomError('Coche au moins un thème ou un genre musical.');
       }
-      if (cultureThemes.length === 0) {
-        throw new RoomError('Le blind test arrive à l’étape 3 : coche au moins un thème de culture G.');
-      }
-      const questions = buildQuestionList(room.settings);
-      if (questions.length === 0) throw new RoomError('Aucune question disponible pour ces thèmes.');
+      if (room.phase !== 'lobby' || starting.has(room.code)) throw new RoomError('La partie est déjà lancée.');
+    } catch (err) {
+      return ack({ ok: false, error: err instanceof RoomError ? err.message : 'Erreur serveur.' });
+    }
 
-      room.game?.stop();
-      const engine = new GameEngine(room, questions, (view) => {
-        io.to(room.code).emit('game:state', view);
-        io.to(room.code).emit('room:state', rooms.toState(room));
-      });
-      room.game = engine;
-      room.phase = 'playing';
-      engine.start();
-      ack({ ok: true });
-    }),
-  );
+    // Récupérer les morceaux Deezer peut prendre une ou deux secondes.
+    starting.add(room.code);
+    let questions: Question[];
+    try {
+      questions = await buildQuestionList(room.settings);
+    } catch (err) {
+      console.error(err);
+      questions = [];
+    } finally {
+      starting.delete(room.code);
+    }
+    if (questions.length === 0) {
+      return ack({ ok: false, error: 'Aucune question disponible (Deezer est peut-être injoignable). Réessaie.' });
+    }
+    if (rooms.get(room.code) !== room || room.phase !== 'lobby') return ack({ ok: false, error: 'Salon fermé.' });
+
+    room.game?.stop();
+    const engine = new GameEngine(room, questions, (view) => {
+      io.to(room.code).emit('game:state', view);
+      io.to(room.code).emit('room:state', rooms.toState(room));
+    });
+    room.game = engine;
+    room.phase = 'playing';
+    engine.start();
+    ack({ ok: true });
+  });
 
   socket.on('game:answer', (text, ack) => {
     if (typeof ack !== 'function') return;

@@ -42,6 +42,15 @@ Après une modification, vérifie la banque (format, doublons, réponses) :
 npm run check -w server
 ```
 
+### Blind test
+
+Les morceaux viennent de playlists éditoriales Deezer listées dans `server/data/blindtest/genres.json`
+(l'identifiant est le nombre à la fin de `deezer.com/playlist/…`). Pour ajouter une playlist à un genre,
+ajoute son identifiant dans la liste correspondante.
+
+Juste avant chaque question, le serveur redemande à Deezer une URL d'extrait fraîche (elles expirent),
+télécharge l'extrait de 30 s et le sert lui-même aux joueurs, qui le lancent tous au même moment.
+
 ## Déploiement (gratuit)
 
 1. **Serveur sur Render** : New → Blueprint → choisir ce dépôt → Apply (utilise `render.yaml`).
