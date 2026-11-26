@@ -3,7 +3,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Game } from '../components/game/Game';
 import { Lobby } from '../components/Lobby';
-import { SoundControls } from '../components/SoundControls';
 import { ProfileEditor } from '../components/ProfileEditor';
 import { isConfirmed, loadProfile, saveProfile, setConfirmed } from '../lib/profile';
 import { socket } from '../lib/socket';
@@ -112,7 +111,6 @@ export function Room() {
       ) : (
         <Lobby state={state} me={profile.playerId} onLeave={leave} />
       )}
-      <SoundControls />
     </>
   );
 }

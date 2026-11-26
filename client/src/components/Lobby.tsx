@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { socket } from '../lib/socket';
 import { Avatar } from './Avatar';
 import { SettingsPanel } from './SettingsPanel';
+import { SoundControls } from './SoundControls';
 
 interface Props {
   state: RoomState;
@@ -57,13 +58,14 @@ export function Lobby({ state, me, onLeave }: Props) {
             {state.code}
           </button>
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
           <button className="btn-secondary" onClick={() => copy('link')}>
             {copied === 'link' ? '✅ Lien copié' : copied === 'code' ? '✅ Code copié' : '🔗 Copier le lien'}
           </button>
           <button className="btn-secondary" onClick={onLeave}>
             Quitter
           </button>
+          <SoundControls />
         </div>
       </header>
 

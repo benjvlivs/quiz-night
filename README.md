@@ -1,10 +1,48 @@
 # 🎯 Quiz entre potes
 
-Quiz multijoueur en temps réel (culture G, blind test, géo) à jouer entre potes, par exemple en vocal sur Discord.
+Quiz multijoueur en temps réel, à jouer entre potes, par exemple en vocal sur Discord.
+Un joueur crée un salon, partage le code ou le lien, et tout le monde répond en même temps :
+le premier qui tape la bonne réponse marque le plus de points.
 
-- `client/` : React + Vite + TailwindCSS
-- `server/` : Node.js + Express + Socket.IO (parties en mémoire)
-- `shared/` : types TypeScript communs au client et au serveur
+**Site en ligne :** https://quiz-night-rho.vercel.app
+
+## Fonctionnalités
+
+- **Sans compte** : pseudo et avatar, mémorisés dans le navigateur
+- **Salons** de 2 à 12 joueurs, avec un code à 5 lettres ou un lien direct `/salon/CODE`
+- **Reconnexion automatique** si on rafraîchit la page : on garde son score, même en pleine question
+- **Configuration par le maître du salon** :
+  - nombre de questions (10 à 100), temps par question (10 à 30 s) et difficulté ;
+  - thèmes et mini-jeux à cocher, qui reçoivent chacun une part égale des questions, mélangées.
+- **Contenu** :
+  - **Culture G** : 9 thèmes et plus de 500 questions écrites ;
+  - **Géographie** : drapeaux, capitales et pays des 196 pays ;
+  - **Blind test** : 9 genres, avec des extraits Deezer de 30 s lancés en même temps chez tout le monde ;
+  - **League of Legends** : splash art zoomé, sort → champion, titre → champion, objets.
+- **Réponses en saisie libre**, avec des essais illimités :
+  - accents, majuscules et articles sont ignorés, et les fautes de frappe tolérées ;
+  - les nombres doivent être exacts.
+- **Points selon l'ordre d'arrivée** : 1000, 900, 800… jusqu'à 300 minimum. On voit qui a trouvé, mais pas sa réponse.
+- **Classements** : un classement intermédiaire toutes les 10 questions, puis un **podium** et le classement complet, avec un bouton « Rejouer »
+- **Sons** : compte à rebours, bonne et mauvaise réponse, avec un bouton muet et un réglage du volume
+- **Responsive** sur PC et mobile, en mode sombre
+
+### Anti-triche
+
+Le serveur gère le timer, la validation des réponses et les scores.
+- La bonne réponse n'est envoyée aux joueurs qu'à la fin de la question.
+- Les images et les extraits passent par le serveur sous une adresse anonyme (`/media/<jeton>`). Une adresse comme `flagcdn.com/w640/be.png` ou `Ahri_0.jpg` aurait donné la réponse.
+
+## Structure
+
+```
+client/   React + Vite + TailwindCSS (déployé sur Vercel)
+server/   Node.js + Express + Socket.IO, parties en mémoire (déployé sur Render)
+  data/culture/<thème>.json   questions écrites
+  data/geo/countries.json     pays, capitales, variantes, niveaux
+  data/blindtest/genres.json  playlists Deezer par genre
+shared/   types TypeScript communs au client et au serveur
+```
 
 ## Lancer en local
 
@@ -16,64 +54,75 @@ npm run dev
 ```
 
 - Client : http://localhost:5173
-- Serveur : http://localhost:3001 (`/health` pour vérifier qu'il tourne)
+- Serveur : http://localhost:3001 (`/health` répond `{"ok":true}`)
 
-### Tester à plusieurs dans le même navigateur
+### Tester à plusieurs
 
-Chaque **nouvel onglet** est un joueur différent, et un rafraîchissement (F5) garde le même joueur.
-N'utilise pas « Dupliquer l'onglet » : le navigateur copierait l'identité du joueur.
+- Chaque **nouvel onglet** est un joueur différent, et un rafraîchissement (F5) garde le même joueur.
+- N'utilise pas « Dupliquer l'onglet » : le navigateur copierait l'identité du joueur.
+- Depuis ton téléphone, sur le même Wi-Fi, ouvre `http://IP-DE-TON-PC:5173`.
+- Pour accélérer les pauses entre les questions pendant les tests : `GAME_SPEED=3 npm run dev`.
 
-Pour tester depuis ton téléphone sur le même Wi-Fi, ouvre `http://IP-DE-TON-PC:5173`.
-
-### Questions de culture G
-
-Les questions sont dans `server/data/culture/<thème>.json`, au format :
-
-```json
-{ "d": "facile", "q": "Quelle est la capitale de la Belgique ?", "a": ["Bruxelles", "Brussel"] }
-```
-
-- `d` : `facile`, `moyen` ou `difficile`
-- `a` : la première réponse est celle affichée ; les suivantes sont des variantes acceptées
-
-Après une modification, vérifie la banque (format, doublons, réponses) :
+### Vérifier la banque de questions
 
 ```bash
 npm run check -w server
 ```
 
-### Géographie
+Ce script vérifie :
+- le format des questions, les doublons et que chaque réponse est bien acceptée ;
+- les données des pays ;
+- environ 50 cas de validation de réponses (fautes de frappe, Gambie ≠ Zambie, Louis XIV ≠ Louis XVI…).
 
-`server/data/geo/countries.json` contient les 196 pays (ONU + Vatican, Kosovo, Taïwan) : code ISO, nom
-français, variantes acceptées, capitale(s), coordonnées et niveau de difficulté. Le thème Géographie mélange
-les questions écrites et des questions générées : drapeau → pays (images flagcdn.com), pays → capitale,
-capitale → pays.
+## Ajouter ou modifier du contenu
 
-### League of Legends
+- **Questions** : `server/data/culture/<thème>.json`
 
-Quatre mini-jeux (splash art zoomé, sort → champion, titre → champion, objets) à partir de Data Dragon,
-les données publiques de Riot en français (dernière version du jeu, rechargées toutes les 12 h).
+  ```json
+  { "d": "facile", "q": "Quelle est la capitale de la Belgique ?", "a": ["Bruxelles", "Brussel"] }
+  ```
 
-### Images et extraits
+  - `d` vaut `facile`, `moyen` ou `difficile` ;
+  - dans `a`, la première réponse est celle affichée, les suivantes sont des variantes acceptées.
 
-Les drapeaux, images LoL et extraits du blind test passent par le serveur (`/media/<jeton>`) : l'adresse ne
-trahit pas la réponse (contrairement à `flagcdn.com/w640/be.png` ou `Ahri_0.jpg`).
+- **Pays** : `server/data/geo/countries.json`, un pays par ligne.
+  - `alias` liste les autres noms acceptés.
+  - `drapeau` et `niveauCapitale` donnent les niveaux de difficulté.
 
-### Blind test
+- **Blind test** : `server/data/blindtest/genres.json` associe chaque genre à des playlists Deezer.
+  - L'identifiant d'une playlist est le nombre à la fin de `deezer.com/playlist/…`.
+  - Juste avant chaque question, le serveur redemande à Deezer une URL d'extrait fraîche (elles expirent), télécharge l'extrait et le sert lui-même.
 
-Les morceaux viennent de playlists éditoriales Deezer listées dans `server/data/blindtest/genres.json`
-(l'identifiant est le nombre à la fin de `deezer.com/playlist/…`). Pour ajouter une playlist à un genre,
-ajoute son identifiant dans la liste correspondante.
+- **League of Legends** : les données viennent de Data Dragon, les données publiques de Riot, en français. Le serveur prend la dernière version du jeu et la recharge toutes les 12 h.
 
-Juste avant chaque question, le serveur redemande à Deezer une URL d'extrait fraîche (elles expirent),
-télécharge l'extrait de 30 s et le sert lui-même aux joueurs, qui le lancent tous au même moment.
+## Déploiement gratuit
 
-## Déploiement (gratuit)
+### 1. Serveur sur Render
 
-1. **Serveur sur Render** : New → Blueprint → choisir ce dépôt → Apply (utilise `render.yaml`).
-   Noter l'URL obtenue, par ex. `https://quiz-night.onrender.com`.
-2. **Site sur Vercel** : Add New → Project → importer ce dépôt → « Import single project » sur `client`.
-   Dans *Environment Variables*, ajouter `VITE_SERVER_URL` = l'URL Render, puis Deploy.
+1. Sur https://render.com, connecte-toi avec GitHub.
+2. Clique sur **New**, puis **Blueprint**, et choisis ce dépôt. Si tu ne le vois pas, passe par **Configure account** pour l'autoriser.
+3. Clique sur **Apply** : la configuration vient de `render.yaml` (Node, région Francfort, offre gratuite).
+4. Note l'adresse du service, par exemple `https://quiz-night-xxxx.onrender.com`, et vérifie que `/health` répond.
 
-Le serveur accepte automatiquement les sites `*.vercel.app`. Pour un autre domaine, ajoute-le
-dans la variable `CLIENT_ORIGIN` sur Render.
+### 2. Site sur Vercel
+
+1. Sur https://vercel.com, connecte-toi avec GitHub.
+2. Clique sur **Add New**, puis **Project**, et importe ce dépôt.
+3. Vercel détecte deux applications : choisis **Import single project** sur `client` (préréglage Vite).
+4. Ajoute la variable d'environnement `VITE_SERVER_URL` avec l'adresse Render, de type **Config** (non secrète), puis clique sur **Deploy**.
+
+Chaque `git push` sur `main` redéploie automatiquement les deux services.
+
+### Variables d'environnement
+
+| Où | Variable | Rôle |
+|---|---|---|
+| Vercel | `VITE_SERVER_URL` | Adresse du serveur Render. Sans elle, le client utilise l'adresse écrite dans `client/src/lib/socket.ts` (`PROD_SERVER_URL`), à changer si tu déploies ton propre serveur. |
+| Render | `CLIENT_ORIGIN` | (Optionnel) Autres adresses autorisées à se connecter, séparées par des virgules. `localhost` et `*.vercel.app` sont déjà autorisés. |
+| Render | `PORT` | Fourni automatiquement par Render. |
+| Local | `GAME_SPEED` | (Tests uniquement) Accélère les pauses entre les questions. |
+
+### Limites de l'offre gratuite
+
+- **Mise en veille** : le serveur Render s'endort après 15 min sans activité. La première connexion peut prendre jusqu'à une minute, et le site affiche un bandeau pendant ce temps.
+- **Parties en mémoire** : un redémarrage du serveur (mise à jour, veille) efface les parties en cours.

@@ -6,6 +6,8 @@ import { socket } from '../../lib/socket';
 import { Avatar } from '../Avatar';
 import { AnswerInput } from './AnswerInput';
 import { BlindTestPlayer } from './BlindTestPlayer';
+import { SoundControls } from '../SoundControls';
+import { Podium } from './Podium';
 import { QuestionImage } from './QuestionImage';
 import { mediaUrl } from '../../lib/media';
 import { Ranking } from './Ranking';
@@ -28,7 +30,7 @@ export function Game({ state, game, me, onLeave }: Props) {
   const gains = useLeaderboardGains(game, state.players);
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col px-4 pb-24 pt-4 sm:pt-8">
+    <main className="mx-auto flex min-h-screen max-w-3xl flex-col px-4 pb-10 pt-4 sm:pt-8">
       <header className="mb-4 flex items-center justify-between gap-3 text-sm text-slate-400">
         <span className="font-mono">
           Salon <span className="font-bold text-fuchsia-400">{state.code}</span>
@@ -38,16 +40,17 @@ export function Game({ state, game, me, onLeave }: Props) {
             Question {game.index}/{game.total}
           </span>
         )}
-        {isHost && game.phase !== 'ended' ? (
-          <button
-            className="rounded-lg px-2 py-1 hover:bg-rose-500/20 hover:text-rose-300"
-            onClick={() => confirm('Arrêter la partie et afficher le classement ?') && socket.emit('game:stop')}
-          >
-            Arrêter
-          </button>
-        ) : (
-          <span className="w-14" />
-        )}
+        <div className="flex items-center gap-1">
+          {isHost && game.phase !== 'ended' && (
+            <button
+              className="rounded-lg px-2 py-1 hover:bg-rose-500/20 hover:text-rose-300"
+              onClick={() => confirm('Arrêter la partie et afficher le classement ?') && socket.emit('game:stop')}
+            >
+              Arrêter
+            </button>
+          )}
+          <SoundControls />
+        </div>
       </header>
 
       {/* Toujours au même endroit pour que l'extrait continue entre compte à rebours, question et révélation. */}
@@ -130,10 +133,13 @@ export function Game({ state, game, me, onLeave }: Props) {
       {game.phase === 'ended' && (
         <section className="card animate-fade-up">
           <h1 className="mb-1 text-center text-3xl font-black">🏆 Classement final</h1>
-          <p className="mb-5 text-center text-slate-400">
+          <p className="text-center text-slate-400">
             {game.total} question{game.total > 1 ? 's' : ''}
           </p>
-          <Ranking players={state.players} me={me} />
+          <Podium players={state.players} me={me} />
+          <div className="mt-6 border-t border-white/10 pt-5">
+            <Ranking players={state.players} me={me} />
+          </div>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <button className="btn-secondary sm:flex-1" onClick={onLeave}>
               Quitter le salon

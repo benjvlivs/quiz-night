@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getSoundSettings, onSoundSettings, play, setSoundSettings } from '../lib/sounds';
 
-/** Bouton mute + réglage du volume, en bas à droite de l'écran. */
+/** Bouton son (muet + volume), placé dans l'en-tête du lobby et de la partie. */
 export function SoundControls() {
   const [s, setS] = useState(getSoundSettings);
   const [open, setOpen] = useState(false);
@@ -13,9 +13,17 @@ export function SoundControls() {
   const icon = s.muted || s.volume === 0 ? '🔇' : s.volume < 0.5 ? '🔉' : '🔊';
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2">
+    <div className="relative">
+      <button
+        className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-lg hover:bg-white/10"
+        onClick={() => setOpen((o) => !o)}
+        aria-label="Réglages du son"
+        title="Son"
+      >
+        {icon}
+      </button>
       {open && (
-        <div className="flex animate-pop items-center gap-3 rounded-full border border-white/10 bg-slate-900/90 px-4 py-2 shadow-xl backdrop-blur">
+        <div className="absolute right-0 top-full z-40 mt-2 flex animate-pop items-center gap-3 rounded-full border border-white/10 bg-slate-900/95 px-4 py-2 shadow-xl backdrop-blur">
           <input
             type="range"
             min={0}
@@ -28,21 +36,13 @@ export function SoundControls() {
             aria-label="Volume"
           />
           <button
-            className="text-sm text-slate-300 hover:text-white"
+            className="whitespace-nowrap text-sm text-slate-300 hover:text-white"
             onClick={() => setSoundSettings({ muted: !s.muted })}
           >
             {s.muted ? 'Activer' : 'Muet'}
           </button>
         </div>
       )}
-      <button
-        className="grid h-12 w-12 place-items-center rounded-full border border-white/10 bg-slate-900/90 text-xl shadow-xl backdrop-blur hover:bg-slate-800"
-        onClick={() => setOpen((o) => !o)}
-        aria-label="Réglages du son"
-        title="Son"
-      >
-        {icon}
-      </button>
     </div>
   );
 }
