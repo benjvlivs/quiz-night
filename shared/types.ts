@@ -105,9 +105,61 @@ export interface ClientToServerEvents {
   'room:settings': (settings: GameSettings, ack: Ack) => void;
   'room:kick': (playerId: string) => void;
   'game:start': (ack: Ack) => void;
+  'game:answer': (text: string, ack: (res: AnswerResult) => void) => void;
+  'game:stop': () => void;
+  'game:replay': () => void;
+  'time:sync': (ack: (serverNow: number) => void) => void;
 }
 
 export interface ServerToClientEvents {
   'room:state': (state: RoomState) => void;
   'room:kicked': (reason: string) => void;
+  'game:state': (view: GameView | null) => void;
 }
+
+// --- Partie -------------------------------------------------------------------
+
+export const COUNTDOWN_MS = 3_000;
+export const REVEAL_MS = 5_000;
+export const LEADERBOARD_MS = 7_000;
+export const LEADERBOARD_EVERY = 10;
+
+/** Points selon l'ordre d'arrivée : 1000, 900, 800… jusqu'à 300 minimum. */
+export function pointsForRank(rank: number): number {
+  return Math.max(300, 1000 - 100 * (rank - 1));
+}
+
+export type GamePhase = 'countdown' | 'question' | 'reveal' | 'leaderboard' | 'ended';
+
+/** Question telle qu'envoyée aux joueurs : jamais la réponse dedans. */
+export interface PublicQuestion {
+  category: 'culture';
+  themeLabel: string;
+  themeEmoji: string;
+  difficulty: Exclude<Difficulty, 'melange'>;
+  prompt: string;
+  image?: string;
+}
+
+export interface FoundEntry {
+  playerId: string;
+  rank: number;
+  points: number;
+}
+
+export interface GameView {
+  phase: GamePhase;
+  /** Index de la question courante, à partir de 1. */
+  index: number;
+  total: number;
+  question: PublicQuestion | null;
+  /** Horodatages en heure serveur (ms). */
+  phaseStartedAt: number;
+  phaseEndsAt: number;
+  /** Joueurs ayant trouvé la question courante, dans l'ordre. */
+  found: FoundEntry[];
+  /** Uniquement pendant la révélation. */
+  answer: string | null;
+}
+
+export type AnswerResult = { ok: true; correct: boolean; points?: number; rank?: number } | { ok: false; error: string };

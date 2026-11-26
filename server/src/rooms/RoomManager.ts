@@ -38,6 +38,7 @@ export interface Room {
   players: Map<string, Player>;
   settings: GameSettings;
   deleteTimer?: NodeJS.Timeout;
+  game?: { stop(): void; onPlayersChanged(): void };
 }
 
 export class RoomError extends Error {}
@@ -85,6 +86,7 @@ export class RoomManager {
       existing.avatar = p.avatar;
       clearTimeout(existing.removeTimer);
       clearTimeout(room.deleteTimer);
+      room.game?.onPlayersChanged();
       this.onChange(room);
       return { room, previousSocketId };
     }
@@ -109,6 +111,7 @@ export class RoomManager {
       player.removeTimer = setTimeout(() => this.removePlayer(room, player.id), LOBBY_GRACE_MS);
     }
     this.scheduleDeleteIfEmpty(room);
+    room.game?.onPlayersChanged();
     this.onChange(room);
   }
 
@@ -131,6 +134,18 @@ export class RoomManager {
     const room = this.requireHost(socketId);
     if (room.phase !== 'lobby') throw new RoomError('La partie a déjà commencé.');
     room.settings = sanitizeSettings(settings);
+    this.onChange(room);
+  }
+
+  /** Fin de partie → retour au lobby avec les mêmes joueurs, scores remis à zéro. */
+  backToLobby(room: Room) {
+    room.game?.stop();
+    room.game = undefined;
+    room.phase = 'lobby';
+    for (const p of room.players.values()) {
+      p.score = 0;
+      if (!p.socketId) p.removeTimer = setTimeout(() => this.removePlayer(room, p.id), LOBBY_GRACE_MS);
+    }
     this.onChange(room);
   }
 
@@ -195,6 +210,7 @@ export class RoomManager {
     }
     if (room.hostId === playerId) this.transferHost(room);
     this.scheduleDeleteIfEmpty(room);
+    room.game?.onPlayersChanged();
     this.onChange(room);
   }
 
@@ -214,6 +230,7 @@ export class RoomManager {
   }
 
   private deleteRoom(room: Room) {
+    room.game?.stop();
     clearTimeout(room.deleteTimer);
     for (const p of room.players.values()) clearTimeout(p.removeTimer);
     this.rooms.delete(room.code);

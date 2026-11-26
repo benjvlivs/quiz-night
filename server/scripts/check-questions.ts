@@ -1,0 +1,89 @@
+// Vérifie la banque de questions : format, doublons, et que chaque réponse est bien acceptée.
+// Lancer : npm run check -w server
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { compact, isCorrect } from '../src/game/answer';
+import { DATA_DIR } from '../src/game/questions';
+
+let errors = 0;
+const fail = (msg: string) => {
+  errors++;
+  console.error('❌', msg);
+};
+
+// --- Tests de la validation des réponses -----------------------------------
+const cases: [string, string[], boolean][] = [
+  ['leonard de vinci', ['Léonard de Vinci'], true],
+  ['LEONARD DE VINSI', ['Léonard de Vinci'], true],
+  ['de vinci', ['Léonard de Vinci', 'De Vinci'], true],
+  ['etats unis', ['États-Unis'], true],
+  ['la loire', ['Loire'], true],
+  ['loire', ['La Loire'], true],
+  ['Iran', ['Irak'], false],
+  ['Mali', ['Bali'], false],
+  ['1788', ['1789'], false],
+  ['1789', ['1789'], true],
+  ['en 1789', ['1789'], true],
+  ['3,14', ['3,14'], true],
+  ['3.14', ['3,14'], true],
+  ['300 000', ['300000'], true],
+  ['Louis XVI', ['Louis XIV', 'Louis 14'], false],
+  ['louis xiv', ['Louis XIV'], true],
+  ['Louis 14', ['Louis XIV'], true],
+  ['Léopold II', ['Léopold Ier', 'Léopold'], false],
+  ['Leopold 1er', ['Léopold Ier'], true],
+  ['Henri 8', ['Henri VIII'], true],
+  ['Apollo 12', ['Apollo 11'], false],
+  ['six', ['6', 'six'], true],
+  ['', ['Paris'], false],
+  ['   ', ['Paris'], false],
+  ['Paris', ['Paris'], true],
+  ['parsi', ['Paris'], true],
+  ['Autriche', ['Australie'], false],
+  ['Suede', ['Suisse'], false],
+  ['Tchaikovsky', ['Tchaïkovski'], true],
+  ['manneken pis', ['Manneken-Pis'], true],
+  ['ac dc', ['AC/DC'], true],
+  ['h2o', ['H2O'], true],
+  ['h20', ['H2O'], false],
+];
+for (const [input, accepted, expected] of cases) {
+  if (isCorrect(input, accepted) !== expected) fail(`« ${input} » vs ${JSON.stringify(accepted)} → attendu ${expected}`);
+}
+
+// --- Contrôle des fichiers ---------------------------------------------------
+const dir = path.join(DATA_DIR, 'culture');
+const seen = new Map<string, string>();
+const summary: Record<string, Record<string, number>> = {};
+
+for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+  const theme = file.replace('.json', '');
+  const list = JSON.parse(readFileSync(path.join(dir, file), 'utf8'));
+  summary[theme] = { facile: 0, moyen: 0, difficile: 0 };
+  list.forEach((q: { q: string; a: string[]; d: string }, i: number) => {
+    const where = `${theme}#${i}`;
+    if (!q.q || typeof q.q !== 'string') fail(`${where} : énoncé manquant`);
+    if (!Array.isArray(q.a) || q.a.length === 0) fail(`${where} : aucune réponse`);
+    if (!['facile', 'moyen', 'difficile'].includes(q.d)) fail(`${where} : difficulté invalide « ${q.d} »`);
+    else summary[theme][q.d]++;
+    for (const a of q.a ?? []) {
+      if (!compact(a)) fail(`${where} : réponse vide après normalisation « ${a} »`);
+      if (!isCorrect(a, [q.a[0]]) && !isCorrect(q.a[0], [a])) {
+        /* variantes différentes de la réponse principale : normal */
+      }
+    }
+    if (!isCorrect(q.a?.[0] ?? '', q.a ?? [])) fail(`${where} : la réponse principale n'est pas acceptée`);
+    if (/…\s*(non|plutôt)/i.test(q.q)) fail(`${where} : énoncé brouillon « ${q.q} »`);
+    const key = q.q.toLowerCase().trim();
+    if (seen.has(key)) fail(`${where} : doublon de ${seen.get(key)}`);
+    seen.set(key, where);
+  });
+}
+
+console.table(summary);
+console.log(`${seen.size} questions, ${cases.length} tests de réponses.`);
+if (errors) {
+  console.error(`\n${errors} erreur(s).`);
+  process.exit(1);
+}
+console.log('✅ Tout est bon.');

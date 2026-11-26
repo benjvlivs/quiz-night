@@ -25,6 +25,23 @@ N'utilise pas « Dupliquer l'onglet » : le navigateur copierait l'identité du 
 
 Pour tester depuis ton téléphone sur le même Wi-Fi, ouvre `http://IP-DE-TON-PC:5173`.
 
+### Questions de culture G
+
+Les questions sont dans `server/data/culture/<thème>.json`, au format :
+
+```json
+{ "d": "facile", "q": "Quelle est la capitale de la Belgique ?", "a": ["Bruxelles", "Brussel"] }
+```
+
+- `d` : `facile`, `moyen` ou `difficile`
+- `a` : la première réponse est celle affichée ; les suivantes sont des variantes acceptées
+
+Après une modification, vérifie la banque (format, doublons, réponses) :
+
+```bash
+npm run check -w server
+```
+
 ## Déploiement (gratuit)
 
 1. **Serveur sur Render** : New → Blueprint → choisir ce dépôt → Apply (utilise `render.yaml`).

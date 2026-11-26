@@ -3,7 +3,11 @@ import cors from 'cors';
 import express from 'express';
 import { Server } from 'socket.io';
 import { MIN_PLAYERS, type ClientToServerEvents, type ServerToClientEvents } from '@shared/types';
+import { GameEngine } from './game/GameEngine';
+import { buildQuestionList, loadQuestionBank } from './game/questions';
 import { RoomError, RoomManager, type Room } from './rooms/RoomManager';
+
+loadQuestionBank();
 
 const PORT = Number(process.env.PORT) || 3001;
 // Origines autorisées : le client local, n'importe quel site *.vercel.app,
@@ -68,6 +72,8 @@ io.on('connection', (socket) => {
       socket.join(room.code);
       ack({ ok: true });
       socket.emit('room:state', rooms.toState(room));
+      // Reconnexion en pleine partie : on renvoie l'état courant du jeu.
+      socket.emit('game:state', room.game instanceof GameEngine ? room.game.view() : null);
     }),
   );
 
@@ -103,10 +109,49 @@ io.on('connection', (socket) => {
       if (cultureThemes.length + blindtestGenres.length === 0) {
         throw new RoomError('Coche au moins un thème ou un genre musical.');
       }
-      // Le moteur de partie arrive à l'étape 2.
-      throw new RoomError('Le moteur de partie arrive à l’étape 2 🙂');
+      if (cultureThemes.length === 0) {
+        throw new RoomError('Le blind test arrive à l’étape 3 : coche au moins un thème de culture G.');
+      }
+      const questions = buildQuestionList(room.settings);
+      if (questions.length === 0) throw new RoomError('Aucune question disponible pour ces thèmes.');
+
+      room.game?.stop();
+      const engine = new GameEngine(room, questions, (view) => {
+        io.to(room.code).emit('game:state', view);
+        io.to(room.code).emit('room:state', rooms.toState(room));
+      });
+      room.game = engine;
+      room.phase = 'playing';
+      engine.start();
+      ack({ ok: true });
     }),
   );
+
+  socket.on('game:answer', (text, ack) => {
+    if (typeof ack !== 'function') return;
+    const found = rooms.findBySocket(socket.id);
+    const game = found?.room.game;
+    if (!found || !(game instanceof GameEngine)) return ack({ ok: false, error: 'Pas de partie en cours.' });
+    ack(game.answer(found.player.id, text));
+  });
+
+  socket.on('game:stop', () =>
+    safe(undefined, () => {
+      const room = rooms.requireHost(socket.id);
+      if (room.game instanceof GameEngine && room.phase === 'playing') room.game.finish();
+    }),
+  );
+
+  socket.on('game:replay', () =>
+    safe(undefined, () => {
+      const room = rooms.requireHost(socket.id);
+      if (room.phase === 'lobby') return;
+      rooms.backToLobby(room);
+      io.to(room.code).emit('game:state', null);
+    }),
+  );
+
+  socket.on('time:sync', (ack) => typeof ack === 'function' && ack(Date.now()));
 
   socket.on('disconnect', () => rooms.disconnect(socket.id));
 });

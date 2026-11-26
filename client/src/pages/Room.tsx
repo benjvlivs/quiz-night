@@ -1,7 +1,9 @@
-import type { Profile, RoomState } from '@shared/types';
+import type { GameView, Profile, RoomState } from '@shared/types';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Game } from '../components/game/Game';
 import { Lobby } from '../components/Lobby';
+import { SoundControls } from '../components/SoundControls';
 import { ProfileEditor } from '../components/ProfileEditor';
 import { isConfirmed, loadProfile, saveProfile, setConfirmed } from '../lib/profile';
 import { socket } from '../lib/socket';
@@ -11,6 +13,7 @@ export function Room() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile>(loadProfile);
   const [state, setState] = useState<RoomState | null>(null);
+  const [game, setGame] = useState<GameView | null>(null);
   const [wantJoin, setWantJoin] = useState(() => isConfirmed() && loadProfile().pseudo.trim() !== '');
   const [error, setError] = useState('');
 
@@ -46,9 +49,11 @@ export function Room() {
     };
     socket.on('room:state', onState);
     socket.on('room:kicked', onKicked);
+    socket.on('game:state', setGame);
     return () => {
       socket.off('room:state', onState);
       socket.off('room:kicked', onKicked);
+      socket.off('game:state', setGame);
     };
   }, []);
 
@@ -100,5 +105,14 @@ export function Room() {
     return <div className="grid min-h-screen place-items-center text-slate-400">Connexion au salon…</div>;
   }
 
-  return <Lobby state={state} me={profile.playerId} onLeave={leave} />;
+  return (
+    <>
+      {state.phase !== 'lobby' && game ? (
+        <Game state={state} game={game} me={profile.playerId} onLeave={leave} />
+      ) : (
+        <Lobby state={state} me={profile.playerId} onLeave={leave} />
+      )}
+      <SoundControls />
+    </>
+  );
 }
