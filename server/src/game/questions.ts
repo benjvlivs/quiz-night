@@ -52,6 +52,17 @@ interface RawQuestion {
   img?: string;
 }
 
+/** Images des questions déjà téléchargées (réutilisées d'une partie à l'autre, ~50 Ko chacune). */
+const imageCache = new Map<string, Buffer>();
+async function cachedImage(url: string): Promise<Buffer> {
+  let buf = imageCache.get(url);
+  if (!buf) {
+    buf = await download(url, 1000);
+    imageCache.set(url, buf);
+  }
+  return buf;
+}
+
 /** Dossier server/data, que le serveur soit lancé depuis la racine ou depuis /server. */
 export const DATA_DIR = [path.resolve(process.cwd(), 'data'), path.resolve(process.cwd(), 'server/data')].find((d) =>
   existsSync(d),
@@ -80,7 +91,7 @@ export function loadQuestionBank() {
             let media: string | undefined;
             q.public.imageStyle = 'photo';
             q.prepare = async () => {
-              const buf = await download(url, 1000);
+              const buf = await cachedImage(url);
               media = registerMedia(buf, url.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg');
               q.public.image = media;
             };

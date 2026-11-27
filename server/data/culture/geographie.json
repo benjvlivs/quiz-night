@@ -43,5 +43,19 @@
   {"d": "difficile", "q": "Dans quel pays se trouve le désert d'Atacama ?", "a": ["Chili"]},
   {"d": "difficile", "q": "Quel est le fleuve le plus long d'Europe ?", "a": ["La Volga", "Volga"]},
   {"d": "difficile", "q": "Quel pays possède le plus grand nombre de fuseaux horaires, outre-mer compris ?", "a": ["France"]},
-  {"d": "difficile", "q": "Quelle chaîne de montagnes sépare l'Europe de l'Asie en Russie ?", "a": ["Oural", "Monts Oural"]}
+  {"d": "difficile", "q": "Quelle chaîne de montagnes sépare l'Europe de l'Asie en Russie ?", "a": ["Oural", "Monts Oural"]},
+  {"d": "facile", "q": "Dans quel pays se trouve ce monument ?", "a": ["Inde"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Taj_Mahal%2C_Agra%2C_India_edit2.jpg/500px-Taj_Mahal%2C_Agra%2C_India_edit2.jpg"},
+  {"d": "facile", "q": "Dans quel pays se trouve ce site ?", "a": ["Pérou"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Machu_Picchu%2C_Per%C3%BA%2C_2015-07-30%2C_DD_47.JPG/500px-Machu_Picchu%2C_Per%C3%BA%2C_2015-07-30%2C_DD_47.JPG"},
+  {"d": "facile", "q": "Dans quel pays se trouve ce monument ?", "a": ["Italie"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Colosseum_in_Rome-April_2007-1-_copie_2B.jpg/500px-Colosseum_in_Rome-April_2007-1-_copie_2B.jpg"},
+  {"d": "facile", "q": "Dans quel pays se trouve cette statue ?", "a": ["Brésil"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Christ_the_Redeemer_-_Cristo_Redentor.jpg/500px-Christ_the_Redeemer_-_Cristo_Redentor.jpg"},
+  {"d": "facile", "q": "Dans quel pays se trouve ce bâtiment ?", "a": ["Australie"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Sydney_Opera_House_-_Dec_2008.jpg/500px-Sydney_Opera_House_-_Dec_2008.jpg"},
+  {"d": "difficile", "q": "Dans quel pays se trouve ce site ?", "a": ["Jordanie"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Al_Khazneh_Petra_edit_2.jpg/500px-Al_Khazneh_Petra_edit_2.jpg"},
+  {"d": "moyen", "q": "Dans quel pays se trouve ce temple ?", "a": ["Cambodge"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Angkor_Wat_with_its_reflection_%28cropped%29.jpg/500px-Angkor_Wat_with_its_reflection_%28cropped%29.jpg"},
+  {"d": "facile", "q": "Dans quel pays se trouve ce monument ?", "a": ["Chine"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/20090529_Great_Wall_8185.jpg/500px-20090529_Great_Wall_8185.jpg"},
+  {"d": "moyen", "q": "Dans quelle ville se trouve ce pont ?", "a": ["San Francisco", "SF"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/San_Francisco_%28CA%2C_USA%29%2C_Golden_Gate_Bridge_--_2022_--_3023_%28bw%29.jpg/500px-San_Francisco_%28CA%2C_USA%29%2C_Golden_Gate_Bridge_--_2022_--_3023_%28bw%29.jpg"},
+  {"d": "moyen", "q": "Dans quelle ville se trouve ce monument ?", "a": ["Athènes"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg/500px-Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg"},
+  {"d": "moyen", "q": "Dans quelle ville se trouve cette cathédrale ?", "a": ["Moscou"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Sant_Vasily_cathedral_in_Moscow.JPG/500px-Sant_Vasily_cathedral_in_Moscow.JPG"},
+  {"d": "moyen", "q": "Dans quel pays se trouve ce château ?", "a": ["Allemagne"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Schloss_Neuschwanstein_2013.jpg/500px-Schloss_Neuschwanstein_2013.jpg"},
+  {"d": "facile", "q": "Comment s'appelle ce lieu ?", "a": ["Mont-Saint-Michel", "Mont Saint Michel"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Mont_Saint_Michel_at_sunset%2C_April_2025.jpg/500px-Mont_Saint_Michel_at_sunset%2C_April_2025.jpg"},
+  {"d": "moyen", "q": "Dans quel pays se trouve ce site ?", "a": ["Mexique"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Chichen_Itza_3.jpg/500px-Chichen_Itza_3.jpg"}
 ]

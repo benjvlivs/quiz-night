@@ -23,11 +23,18 @@ interface DeezerTrack {
   error?: unknown;
 }
 
-async function getJson<T>(path: string): Promise<T> {
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function getJson<T>(path: string, attempt = 0): Promise<T> {
   const res = await fetch(`${API}${path}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!res.ok) throw new Error(`Deezer ${res.status} sur ${path}`);
-  const json = (await res.json()) as T & { error?: { message?: string } };
+  const json = (await res.json()) as T & { error?: { message?: string; code?: number } };
   if (json && typeof json === 'object' && 'error' in json && json.error) {
+    // Limite d'appels Deezer (50 requêtes / 5 s) : on patiente puis on réessaie.
+    if (json.error.code === 4 && attempt < 3) {
+      await sleep(2_000 * (attempt + 1));
+      return getJson<T>(path, attempt + 1);
+    }
     throw new Error(`Deezer : ${json.error.message ?? 'erreur'} sur ${path}`);
   }
   return json;
