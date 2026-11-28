@@ -1,6 +1,4 @@
 import {
-  LEADERBOARD_EVERY,
-  LEADERBOARD_MS,
   QUESTION_LEAD_MS,
   REVEAL_MS,
   pointsFor,
@@ -13,7 +11,7 @@ import type { Room } from '../rooms/RoomManager';
 import { isCorrect } from './answer';
 import type { Question } from './questions';
 
-/** Accélère les pauses (révélation, classement) — uniquement pour les tests. */
+/** Accélère la pause de révélation — uniquement pour les tests. */
 const SPEED = Math.max(1, Number(process.env.GAME_SPEED) || 1);
 
 /** Nombre max d'essais par joueur et par question (anti-spam). */
@@ -23,7 +21,7 @@ const PREPARE_TIMEOUT_MS = 10_000;
 
 /**
  * Déroulé d'une partie, entièrement piloté par le serveur :
- * question → révélation → (classement toutes les 10) → question suivante… → fin.
+ * question → révélation → question suivante… → fin.
  * La question suivante est préparée (extrait, image) pendant qu'on joue la courante.
  */
 export class GameEngine {
@@ -36,6 +34,8 @@ export class GameEngine {
   private found: FoundEntry[] = [];
   private passed = new Set<string>();
   private attempts = new Map<string, number>();
+  /** Dernière saisie de chaque joueur (bonne réponse ou dernière tentative ratée). */
+  private typed = new Map<string, { text: string; correct: boolean }>();
   private prepared = new Map<Question, Promise<boolean>>();
   private ready = new Set<Question>();
   private stopped = false;
@@ -79,7 +79,7 @@ export class GameEngine {
   view(): GameView {
     const q = this.current;
     const next = this.questions[this.index + 1];
-    const showNext = (this.phase === 'reveal' || this.phase === 'leaderboard') && next && this.ready.has(next);
+    const showNext = this.phase === 'reveal' && next && this.ready.has(next);
     return {
       phase: this.phase,
       index: this.index + 1,
@@ -91,6 +91,9 @@ export class GameEngine {
       passed: [...this.passed],
       answer: this.phase === 'reveal' && q ? q.reveal : null,
       stoppedRemainingMs: this.phase === 'reveal' ? this.stoppedRemainingMs : undefined,
+      // Les saisies ne sont dévoilées qu'à la révélation (sinon on pourrait copier).
+      playerAnswers:
+        this.phase === 'reveal' ? [...this.typed].map(([playerId, t]) => ({ playerId, text: t.text, correct: t.correct })) : undefined,
       next: showNext ? { audio: next.public.audio, image: next.public.image } : undefined,
     };
   }
@@ -107,7 +110,12 @@ export class GameEngine {
     if (n > MAX_ATTEMPTS) return { ok: false, error: "Trop d'essais." };
 
     const input = String(text ?? '').slice(0, 100);
-    if (!isCorrect(input, q.answers, q.rejects)) return { ok: true, correct: false };
+    const shown = input.trim().slice(0, 40);
+    if (!isCorrect(input, q.answers, q.rejects)) {
+      this.typed.set(playerId, { text: shown, correct: false });
+      return { ok: true, correct: false };
+    }
+    this.typed.set(playerId, { text: shown, correct: true });
 
     const rank = this.found.length + 1;
     const timeMs = Math.max(0, Date.now() - this.phaseStartedAt);
@@ -187,6 +195,7 @@ export class GameEngine {
     this.found = [];
     this.passed.clear();
     this.attempts.clear();
+    this.typed.clear();
     this.stoppedRemainingMs = undefined;
     this.enter('question', this.durationMs, QUESTION_LEAD_MS);
     // Préparation anticipée de la question suivante pendant qu'on joue celle-ci.
@@ -225,16 +234,13 @@ export class GameEngine {
         return this.reveal();
       case 'reveal':
         if (isLast) return this.enter('ended', 0);
-        if ((this.index + 1) % LEADERBOARD_EVERY === 0) return this.enter('leaderboard', LEADERBOARD_MS / SPEED);
-        return void this.nextQuestion();
-      case 'leaderboard':
         return void this.nextQuestion();
     }
   }
 
   private async nextQuestion() {
     const step = this.step;
-    // On reste sur la révélation/le classement tant que la question suivante n'est pas prête.
+    // On reste sur la révélation tant que la question suivante n'est pas prête.
     const ok = await this.ensurePlayable(this.index + 1);
     if (this.stopped || step !== this.step) return;
     if (!ok) return this.enter('ended', 0);

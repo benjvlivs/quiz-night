@@ -18,7 +18,19 @@ export function loadBlindtestGenres(dataDir: string) {
   );
 }
 
-/** Tous les morceaux disponibles d'un genre (playlists en échec ignorées). */
+/** Seuil de popularité Deezer : en dessous, le morceau est jugé trop peu connu pour un blind test. */
+const MIN_RANK = 600_000;
+/** Si un genre a peu de morceaux au-dessus du seuil, on garde quand même ses plus populaires. */
+const MIN_TRACKS_PER_GENRE = 60;
+
+/** Ne garde que les morceaux connus : popularité ≥ seuil, ou à défaut les plus populaires du genre. */
+export function famousOnly(tracks: Track[]): Track[] {
+  const sorted = [...tracks].sort((a, b) => b.rank - a.rank);
+  const famous = sorted.filter((t) => t.rank >= MIN_RANK);
+  return famous.length >= MIN_TRACKS_PER_GENRE ? famous : sorted.slice(0, MIN_TRACKS_PER_GENRE);
+}
+
+/** Morceaux connus d'un genre (playlists en échec ignorées). */
 export async function genreTracks(genre: BlindtestGenre): Promise<Track[]> {
   const ids = playlistsByGenre[genre] ?? [];
   const results = await Promise.allSettled(ids.map((id) => playlistTracks(id)));
@@ -36,7 +48,7 @@ export async function genreTracks(genre: BlindtestGenre): Promise<Track[]> {
       }
     }
   });
-  return tracks;
+  return famousOnly(tracks);
 }
 
 // --- Réponses acceptées ------------------------------------------------------

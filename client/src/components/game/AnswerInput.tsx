@@ -7,7 +7,7 @@ import { socket } from '../../lib/socket';
 export function AnswerInput({ mine, passed, questionKey }: { mine: FoundEntry | undefined; passed: boolean; questionKey: string }) {
   const [text, setText] = useState('');
   const [wrong, setWrong] = useState<string | null>(null);
-  const [shake, setShake] = useState(0);
+  const [shaking, setShaking] = useState(false);
   const [pending, setPending] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
@@ -23,8 +23,10 @@ export function AnswerInput({ mine, passed, questionKey }: { mine: FoundEntry | 
     const guess = text.trim();
     if (!guess || pending || mine) return;
     setPending(true);
+    input.current?.focus();
     socket.emit('game:answer', guess, (res) => {
       setPending(false);
+      input.current?.focus();
       if (!res.ok) return setWrong(`!${res.error}`);
       if (res.correct) {
         play('correct');
@@ -32,7 +34,9 @@ export function AnswerInput({ mine, passed, questionKey }: { mine: FoundEntry | 
       }
       play('wrong');
       setWrong(guess);
-      setShake((n) => n + 1);
+      // Relance l'animation sans recréer le champ (qui perdrait le focus).
+      setShaking(false);
+      requestAnimationFrame(() => setShaking(true));
       setText('');
       input.current?.focus();
     });
@@ -59,7 +63,7 @@ export function AnswerInput({ mine, passed, questionKey }: { mine: FoundEntry | 
 
   return (
     <form onSubmit={submit} className="space-y-2">
-      <div key={shake} className={`flex gap-2 ${shake ? 'animate-shake' : ''}`}>
+      <div className={`flex gap-2 ${shaking ? 'animate-shake' : ''}`} onAnimationEnd={() => setShaking(false)}>
         <input
           ref={input}
           className={`input text-xl ${wrong && !text ? 'border-rose-500 ring-2 ring-rose-500/30' : ''}`}
@@ -73,7 +77,12 @@ export function AnswerInput({ mine, passed, questionKey }: { mine: FoundEntry | 
           enterKeyHint="send"
           onChange={(e) => setText(e.target.value)}
         />
-        <button className="btn-primary px-6" disabled={!text.trim() || pending}>
+        <button
+          className="btn-primary px-6"
+          disabled={!text.trim() || pending}
+          // Garde le focus dans le champ quand on clique sur OK.
+          onMouseDown={(e) => e.preventDefault()}
+        >
           OK
         </button>
         <button

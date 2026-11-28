@@ -91,8 +91,6 @@ export function lolQuestionFactories(mode: LolMode, data: LolData): QuestionFact
           prompt: mode === 'lol-splash' ? 'Quel est ce champion ?' : 'À quel champion appartient ce sort ?',
           imageStyle: (mode === 'lol-splash' ? 'splash' : 'icon') as 'splash' | 'icon',
           image: undefined as string | undefined,
-          // Point de départ du zoom : plutôt au centre/haut de l'illustration, là où est le champion.
-          zoom: mode === 'lol-splash' ? { x: 30 + Math.random() * 40, y: 20 + Math.random() * 35 } : undefined,
         },
         async prepare() {
           if (mode === 'lol-splash') {

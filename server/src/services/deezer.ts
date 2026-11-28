@@ -9,6 +9,8 @@ export interface Track {
   title: string;
   artist: string;
   cover?: string;
+  /** Popularité Deezer (plus c'est haut, plus le morceau est écouté). */
+  rank: number;
 }
 
 interface DeezerTrack {
@@ -17,6 +19,7 @@ interface DeezerTrack {
   title_short?: string;
   readable?: boolean;
   preview?: string;
+  rank?: number;
   artist?: { name: string };
   album?: { cover_medium?: string };
   contributors?: { name: string }[];
@@ -55,6 +58,7 @@ export async function playlistTracks(playlistId: number): Promise<Track[]> {
       title: t.title_short || t.title,
       artist: t.artist!.name,
       cover: t.album?.cover_medium,
+      rank: t.rank ?? 0,
     }));
   playlistCache.set(playlistId, { at: Date.now(), tracks });
   return tracks;

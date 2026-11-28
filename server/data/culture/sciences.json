@@ -74,5 +74,20 @@
   {"d": "facile", "q": "Quelle est cette planète ?", "a": ["Saturne"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Saturn_during_Equinox.jpg/500px-Saturn_during_Equinox.jpg"},
   {"d": "facile", "q": "Qui est ce scientifique ?", "a": ["Albert Einstein", "Einstein"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Albert_Einstein_Head_cleaned.jpg/500px-Albert_Einstein_Head_cleaned.jpg"},
   {"d": "moyen", "q": "Qui est cette scientifique ?", "a": ["Marie Curie", "Curie"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Marie_Curie_c._1920s.jpg/500px-Marie_Curie_c._1920s.jpg"},
-  {"d": "difficile", "q": "Qui est ce scientifique ?", "a": ["Charles Darwin", "Darwin"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Charles_Darwin_seated_crop.jpg/500px-Charles_Darwin_seated_crop.jpg"}
+  {"d": "difficile", "q": "Qui est ce scientifique ?", "a": ["Charles Darwin", "Darwin"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Charles_Darwin_seated_crop.jpg/500px-Charles_Darwin_seated_crop.jpg"},
+  {"d": "facile", "q": "Combien de pattes a un insecte ?", "a": ["6", "six"]},
+  {"d": "facile", "q": "Quels organes nous permettent de respirer ?", "a": ["Poumons", "Poumon"]},
+  {"d": "facile", "q": "Sous quel état se trouve l'eau sous forme de vapeur ?", "a": ["Gazeux", "Gaz"]},
+  {"d": "facile", "q": "Quel est le plus grand oiseau du monde ?", "a": ["Autruche"]},
+  {"d": "facile", "q": "De quelle couleur est la chlorophylle ?", "a": ["Vert", "Verte"]},
+  {"d": "moyen", "q": "Quel est le symbole chimique du carbone ?", "a": ["C"]},
+  {"d": "moyen", "q": "En combien de jours, environ, la Terre fait-elle le tour du Soleil ?", "a": ["365"]},
+  {"d": "moyen", "q": "Quel est l'organe interne le plus lourd du corps humain ?", "a": ["Foie"]},
+  {"d": "moyen", "q": "Quelle est l'unité de mesure de la puissance ?", "a": ["Watt", "W"]},
+  {"d": "moyen", "q": "Quel animal marin à huit bras est aussi appelé poulpe ?", "a": ["Pieuvre", "Poulpe"]},
+  {"d": "difficile", "q": "Quel est le seul mammifère capable de voler ?", "a": ["Chauve-souris", "Chauve souris"]},
+  {"d": "difficile", "q": "Quel gaz donne leur couleur rouge-orangé aux enseignes lumineuses ?", "a": ["Néon"]},
+  {"d": "difficile", "q": "Quelle est la formule chimique du sel de table ?", "a": ["NaCl"]},
+  {"d": "difficile", "q": "Comment appelle-t-on la vitesse minimale pour échapper à l'attraction d'un astre ?", "a": ["Vitesse de libération", "Libération"]},
+  {"d": "difficile", "q": "Quel savant grec aurait crié « Eurêka » dans son bain ?", "a": ["Archimède"]}
 ]

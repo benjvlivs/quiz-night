@@ -59,7 +59,7 @@ for (const [input, accepted, expected] of cases) {
 }
 
 // --- Réponses du blind test ---------------------------------------------------
-const T = (title: string, artist: string, c: string[] = []) => acceptedAnswers({ id: 1, title, artist }, c);
+const T = (title: string, artist: string, c: string[] = []) => acceptedAnswers({ id: 1, title, artist, rank: 0 }, c);
 const btCases: [string[], string, boolean][] = [
   [T('Comme toi', 'Jean-Jacques Goldman'), 'goldman', true],
   [T('Comme toi', 'Jean-Jacques Goldman'), 'comme toi', true],

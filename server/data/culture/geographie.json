@@ -57,5 +57,20 @@
   {"d": "moyen", "q": "Dans quelle ville se trouve cette cathédrale ?", "a": ["Moscou"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Sant_Vasily_cathedral_in_Moscow.JPG/500px-Sant_Vasily_cathedral_in_Moscow.JPG"},
   {"d": "moyen", "q": "Dans quel pays se trouve ce château ?", "a": ["Allemagne"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Schloss_Neuschwanstein_2013.jpg/500px-Schloss_Neuschwanstein_2013.jpg"},
   {"d": "facile", "q": "Comment s'appelle ce lieu ?", "a": ["Mont-Saint-Michel", "Mont Saint Michel"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Mont_Saint_Michel_at_sunset%2C_April_2025.jpg/500px-Mont_Saint_Michel_at_sunset%2C_April_2025.jpg"},
-  {"d": "moyen", "q": "Dans quel pays se trouve ce site ?", "a": ["Mexique"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Chichen_Itza_3.jpg/500px-Chichen_Itza_3.jpg"}
+  {"d": "moyen", "q": "Dans quel pays se trouve ce site ?", "a": ["Mexique"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Chichen_Itza_3.jpg/500px-Chichen_Itza_3.jpg"},
+  {"d": "facile", "q": "Quel océan borde la côte ouest de la France ?", "a": ["Atlantique", "Océan Atlantique"]},
+  {"d": "facile", "q": "Dans quel pays se trouve la ville de Barcelone ?", "a": ["Espagne"]},
+  {"d": "facile", "q": "Sur quel continent se trouve l'Inde ?", "a": ["Asie"]},
+  {"d": "facile", "q": "Quelle ville est surnommée « la Ville éternelle » ?", "a": ["Rome"]},
+  {"d": "facile", "q": "Quel pays a pour emblème la feuille d'érable ?", "a": ["Canada"]},
+  {"d": "moyen", "q": "Quel est le plus grand pays situé entièrement en Europe ?", "a": ["Ukraine"]},
+  {"d": "moyen", "q": "Quel est le pays le plus peuplé de l'Union européenne ?", "a": ["Allemagne"]},
+  {"d": "moyen", "q": "Quelle chaîne de montagnes longe l'ouest de l'Amérique du Sud ?", "a": ["Andes", "Cordillère des Andes"]},
+  {"d": "moyen", "q": "Combien de pays ont une frontière terrestre avec la France métropolitaine ?", "a": ["8", "huit"]},
+  {"d": "moyen", "q": "Quelle est la ville la plus peuplée d'Australie ?", "a": ["Sydney"]},
+  {"d": "difficile", "q": "Quel est le plus petit pays d'Afrique continentale ?", "a": ["Gambie"]},
+  {"d": "difficile", "q": "Avec quel pays la Bolivie partage-t-elle le lac Titicaca ?", "a": ["Pérou"]},
+  {"d": "difficile", "q": "Quel détroit sépare l'Asie de l'Amérique ?", "a": ["Détroit de Béring", "Béring"]},
+  {"d": "difficile", "q": "Quel fleuve traverse Budapest, Vienne et Belgrade ?", "a": ["Danube", "Le Danube"]},
+  {"d": "difficile", "q": "Quelle ville turque est située à la fois en Europe et en Asie ?", "a": ["Istanbul"]}
 ]

@@ -63,5 +63,20 @@
   {"d": "facile", "q": "Comment s'appelle cette statue ?", "a": ["Manneken-Pis", "Manneken Pis"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Bruxelles_Manneken_Pis.jpg/500px-Bruxelles_Manneken_Pis.jpg"},
   {"d": "moyen", "q": "Comment s'appelle cette place ?", "a": ["Grand-Place", "Grand Place", "Grote Markt"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Grand-Place%2C_Brussels_-_panorama%2C_June_2018.jpg/500px-Grand-Place%2C_Brussels_-_panorama%2C_June_2018.jpg"},
   {"d": "moyen", "q": "Dans quelle ville se trouve ce beffroi ?", "a": ["Bruges", "Brugge"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Bruges_Markt_Belfry_Tower_2015_Belgium_Breydel_statue.jpg/500px-Bruges_Markt_Belfry_Tower_2015_Belgium_Breydel_statue.jpg"},
-  {"d": "difficile", "q": "Dans quelle ville se trouve cette gare ?", "a": ["Liège", "Liege"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Li%C3%A8ge%2C_station_Li%C3%A8ge-Guillemins_foto11_2017-03-26_13.45.jpg/500px-Li%C3%A8ge%2C_station_Li%C3%A8ge-Guillemins_foto11_2017-03-26_13.45.jpg"}
+  {"d": "difficile", "q": "Dans quelle ville se trouve cette gare ?", "a": ["Liège", "Liege"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Li%C3%A8ge%2C_station_Li%C3%A8ge-Guillemins_foto11_2017-03-26_13.45.jpg/500px-Li%C3%A8ge%2C_station_Li%C3%A8ge-Guillemins_foto11_2017-03-26_13.45.jpg"},
+  {"d": "facile", "q": "Quel parc d'attractions belge est situé à Wavre ?", "a": ["Walibi", "Walibi Belgium"]},
+  {"d": "facile", "q": "Quel cow-boy de BD tire plus vite que son ombre ?", "a": ["Lucky Luke"]},
+  {"d": "facile", "q": "Quelle mer borde la côte belge ?", "a": ["Mer du Nord"]},
+  {"d": "facile", "q": "Comment s'appelle le chef des Schtroumpfs, habillé en rouge ?", "a": ["Grand Schtroumpf"]},
+  {"d": "facile", "q": "De quelle couleur est traditionnellement le maillot de l'équipe de Belgique de football ?", "a": ["Rouge"]},
+  {"d": "moyen", "q": "Quel roi des Belges a régné de 1993 à 2013 ?", "a": ["Albert II", "Albert 2"]},
+  {"d": "moyen", "q": "Quel cycliste belge, surnommé « Tornado Tom », a gagné quatre fois Paris-Roubaix ?", "a": ["Tom Boonen", "Boonen"]},
+  {"d": "moyen", "q": "Dans quelle ville se trouve le château des Comtes (Gravensteen) ?", "a": ["Gand", "Gent"]},
+  {"d": "moyen", "q": "Combien de régions compte la Belgique ?", "a": ["3", "trois"]},
+  {"d": "moyen", "q": "Quelle joueuse de tennis belge a remporté l'US Open en 2005, 2009 et 2010 ?", "a": ["Kim Clijsters", "Clijsters"]},
+  {"d": "difficile", "q": "En quelle année les femmes belges ont-elles obtenu le droit de vote aux élections législatives ?", "a": ["1948"]},
+  {"d": "difficile", "q": "Quel dessinateur belge a créé « Blake et Mortimer » ?", "a": ["Edgar P. Jacobs", "Jacobs", "Edgar Pierre Jacobs"]},
+  {"d": "difficile", "q": "Quelle ville belge a accueilli les Jeux olympiques d'été de 1920 ?", "a": ["Anvers", "Antwerpen"]},
+  {"d": "difficile", "q": "Quel architecte belge de l'Art nouveau a construit l'hôtel Tassel ?", "a": ["Victor Horta", "Horta"]},
+  {"d": "difficile", "q": "Quelle dynastie règne sur la Belgique depuis 1831 ?", "a": ["Saxe-Cobourg", "Saxe-Cobourg et Gotha", "Saxe-Cobourg-Gotha"]}
 ]

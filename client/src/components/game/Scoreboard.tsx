@@ -11,11 +11,12 @@ export function Scoreboard({ players, game, me }: { players: PublicPlayer[]; gam
   const sorted = [...players].sort((a, b) => b.score - a.score || a.pseudo.localeCompare(b.pseudo));
   // Ordre stable du DOM (par id) : seule la position verticale change → transition fluide.
   const byId = [...players].sort((a, b) => a.id.localeCompare(b.id));
+  const row = ROW;
 
   return (
     <aside className="card p-3 lg:sticky lg:top-6">
       <h2 className="mb-2 px-1 text-xs font-bold uppercase tracking-wider text-slate-500">Scores</h2>
-      <div className="relative" style={{ height: sorted.length * ROW }}>
+      <div className="relative" style={{ height: sorted.length * row }}>
         {byId.map((p) => {
           const pos = sorted.findIndex((x) => x.id === p.id);
           const f = game.found.find((x) => x.playerId === p.id);
@@ -27,7 +28,7 @@ export function Scoreboard({ players, game, me }: { players: PublicPlayer[]; gam
               className={`absolute inset-x-0 flex items-center gap-2 rounded-xl px-2 transition-[top] duration-500 ease-out ${
                 p.id === me ? 'bg-violet-500/20 ring-1 ring-violet-400/40' : ''
               }`}
-              style={{ top: pos * ROW, height: ROW - 6 }}
+              style={{ top: pos * row, height: row - 6 }}
             >
               <span className="w-5 text-center text-sm font-bold text-slate-500">{pos + 1}</span>
               <div className="relative">

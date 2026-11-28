@@ -67,5 +67,20 @@
   {"d": "facile", "q": "Quel est cet instrument ?", "a": ["Accordéon"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Paris_-_Accordion_Player_-_0956.jpg/500px-Paris_-_Accordion_Player_-_0956.jpg"},
   {"d": "difficile", "q": "Quel est cet instrument ?", "a": ["Basson"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/FoxBassoon.jpg/500px-FoxBassoon.jpg"},
   {"d": "moyen", "q": "Quel est ce compositeur ?", "a": ["Ludwig van Beethoven", "Beethoven"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Joseph_Karl_Stieler%27s_Beethoven_mit_dem_Manuskript_der_Missa_solemnis.jpg/500px-Joseph_Karl_Stieler%27s_Beethoven_mit_dem_Manuskript_der_Missa_solemnis.jpg"},
-  {"d": "difficile", "q": "Quel est ce compositeur ?", "a": ["Jean-Sébastien Bach", "Bach", "Johann Sebastian Bach"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Johann_Sebastian_Bach.jpg/500px-Johann_Sebastian_Bach.jpg"}
+  {"d": "difficile", "q": "Quel est ce compositeur ?", "a": ["Jean-Sébastien Bach", "Bach", "Johann Sebastian Bach"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Johann_Sebastian_Bach.jpg/500px-Johann_Sebastian_Bach.jpg"},
+  {"d": "facile", "q": "Quelle chanteuse a sorti « Bad Romance » ?", "a": ["Lady Gaga", "Gaga"]},
+  {"d": "facile", "q": "Combien de musiciens compte un quatuor ?", "a": ["4", "quatre"]},
+  {"d": "facile", "q": "Quel chanteur canadien a sorti « Baby » en 2010 ?", "a": ["Justin Bieber", "Bieber"]},
+  {"d": "facile", "q": "Quel instrument à cordes se joue avec un archet, coincé sous le menton ?", "a": ["Violon"]},
+  {"d": "facile", "q": "Quel groupe de K-pop a sorti « Dynamite » en 2020 ?", "a": ["BTS"]},
+  {"d": "moyen", "q": "Quel festival de musique électronique se tient chaque été à Boom, en Belgique ?", "a": ["Tomorrowland"]},
+  {"d": "moyen", "q": "Quel duo de rappeurs toulousains a sorti « Dommage » ?", "a": ["Bigflo et Oli", "Bigflo & Oli", "Bigflo"]},
+  {"d": "moyen", "q": "Qui est le chanteur des Rolling Stones ?", "a": ["Mick Jagger", "Jagger"]},
+  {"d": "moyen", "q": "Quelle chanteuse a sorti « Umbrella » en 2007 ?", "a": ["Rihanna"]},
+  {"d": "moyen", "q": "De quel pays vient le duo Daft Punk ?", "a": ["France"]},
+  {"d": "difficile", "q": "Quel trompettiste de jazz était surnommé « Satchmo » ?", "a": ["Louis Armstrong", "Armstrong"]},
+  {"d": "difficile", "q": "Quel est le prénom de naissance de Lady Gaga ?", "a": ["Stefani"]},
+  {"d": "difficile", "q": "Combien de cordes a une guitare basse standard ?", "a": ["4", "quatre"]},
+  {"d": "difficile", "q": "Quelle chanteuse a représenté la France à l'Eurovision 2021 avec « Voilà » ?", "a": ["Barbara Pravi", "Pravi"]},
+  {"d": "difficile", "q": "Quel groupe suédois a remporté l'Eurovision 1974 avec « Waterloo » ?", "a": ["ABBA"]}
 ]

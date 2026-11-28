@@ -1,9 +1,10 @@
-import type { GameView, PublicPlayer, RoomState } from '@shared/types';
-import { useEffect, useMemo, useRef } from 'react';
+import type { GameView, RoomState } from '@shared/types';
+import { useEffect, useRef } from 'react';
 import { play } from '../../lib/sounds';
 import { socket } from '../../lib/socket';
 import { AnswerInput } from './AnswerInput';
 import { BlindTestPlayer } from './BlindTestPlayer';
+import { Avatar } from '../Avatar';
 import { SoundControls } from '../SoundControls';
 import { Podium } from './Podium';
 import { QuestionImage } from './QuestionImage';
@@ -26,7 +27,6 @@ export function Game({ state, game, me, onLeave }: Props) {
   const mine = game.found.find((f) => f.playerId === me);
   const questionKey = `${game.index}`;
   useGameSounds(game, me);
-  const gains = useLeaderboardGains(game, state.players);
 
   const passed = game.passed.includes(me);
   usePreloadNext(game);
@@ -111,19 +111,12 @@ export function Game({ state, game, me, onLeave }: Props) {
                 </p>
               </div>
             )}
+
+            {game.phase === 'reveal' && <PlayerAnswers players={state.players} game={game} me={me} />}
           </section>
 
           <Scoreboard players={state.players} game={game} me={me} />
         </div>
-      )}
-
-      {game.phase === 'leaderboard' && (
-        <section className="card mx-auto w-full max-w-3xl animate-fade-up">
-          <h1 className="mb-4 text-center text-2xl font-black">
-            📊 Classement après {game.index} questions
-          </h1>
-          <Ranking players={state.players} me={me} gains={gains} />
-        </section>
       )}
 
       {game.phase === 'ended' && (
@@ -153,6 +146,35 @@ export function Game({ state, game, me, onLeave }: Props) {
         </section>
       )}
     </main>
+  );
+}
+
+/** À la révélation : ce que chaque joueur a tapé (bonne réponse, ou dernière tentative ratée). */
+function PlayerAnswers({ players, game, me }: { players: RoomState['players']; game: GameView; me: string }) {
+  return (
+    <div className="animate-fade-up rounded-2xl border border-white/10 bg-white/5 p-3">
+      <p className="mb-2 px-1 text-xs font-bold uppercase tracking-wider text-slate-500">Réponses des joueurs</p>
+      <ul className="grid gap-1.5 sm:grid-cols-2">
+        {players.map((p) => {
+          const typed = game.playerAnswers?.find((a) => a.playerId === p.id);
+          const passed = game.passed.includes(p.id);
+          return (
+            <li key={p.id} className="flex min-w-0 items-center gap-2 rounded-lg px-2 py-1">
+              <Avatar emoji={p.avatar} size="sm" dim={!p.connected} />
+              <span className={`shrink-0 text-sm font-semibold ${p.id === me ? 'text-violet-300' : ''}`}>{p.pseudo}</span>
+              <span
+                className={`min-w-0 truncate text-sm ${
+                  typed ? (typed.correct ? 'font-semibold text-emerald-300' : 'text-rose-300 line-through') : 'italic text-slate-500'
+                }`}
+                title={typed?.text}
+              >
+                {typed ? `${typed.correct ? '✅' : '❌'} ${typed.text}` : passed ? '⏭ a passé' : '— pas de réponse'}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -193,24 +215,4 @@ function useGameSounds(game: GameView, me: string) {
     }
     prev.current = { phase: game.phase, index: game.index, found: game.found.length };
   }, [game, me]);
-}
-
-/** Points gagnés depuis le classement intermédiaire précédent. */
-function useLeaderboardGains(game: GameView, players: PublicPlayer[]) {
-  const base = useRef<Record<string, number>>({});
-  const gains = useMemo(() => {
-    if (game.phase !== 'leaderboard') return {};
-    return Object.fromEntries(players.map((p) => [p.id, p.score - (base.current[p.id] ?? 0)]));
-    // On ne recalcule qu'à l'entrée dans la phase de classement.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [game.phase, game.index]);
-
-  useEffect(() => {
-    if (game.phase === 'leaderboard') {
-      base.current = Object.fromEntries(players.map((p) => [p.id, p.score]));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [game.phase, game.index]);
-
-  return gains;
 }

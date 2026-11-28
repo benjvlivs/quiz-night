@@ -2,8 +2,8 @@ import type { GamePhase, PublicQuestion } from '@shared/types';
 import { useRemaining } from '../../hooks/useRemaining';
 import { mediaUrl } from '../../lib/media';
 
-const ZOOM_START = 3.6;
-const ZOOM_END = 1.35;
+const BLUR_START = 28; // px : méconnaissable au début
+const BLUR_END = 3; // px : encore un peu flou à la dernière seconde
 
 interface Props {
   question: PublicQuestion;
@@ -12,13 +12,13 @@ interface Props {
   phaseEndsAt: number;
 }
 
-/** Image de la question : drapeau, icône (sort, objet) ou splash art qui se dézoome pendant la question. */
+/** Image de la question : drapeau, photo, icône de sort, ou splash art qui se défloute pendant la question. */
 export function QuestionImage({ question, phase, phaseStartedAt, phaseEndsAt }: Props) {
   if (!question.image) return null;
   const src = mediaUrl(question.image);
 
-  if (question.imageStyle === 'splash' && question.zoom) {
-    return <ZoomedImage src={src} zoom={question.zoom} phase={phase} startedAt={phaseStartedAt} endsAt={phaseEndsAt} />;
+  if (question.imageStyle === 'splash') {
+    return <BlurredImage src={src} phase={phase} startedAt={phaseStartedAt} endsAt={phaseEndsAt} />;
   }
   if (question.imageStyle === 'icon') {
     return (
@@ -47,13 +47,13 @@ export function QuestionImage({ question, phase, phaseStartedAt, phaseEndsAt }: 
   );
 }
 
-function ZoomedImage(props: { src: string; zoom: { x: number; y: number }; phase: GamePhase; startedAt: number; endsAt: number }) {
-  const { src, zoom, phase, startedAt, endsAt } = props;
+function BlurredImage(props: { src: string; phase: GamePhase; startedAt: number; endsAt: number }) {
+  const { src, phase, startedAt, endsAt } = props;
   const remaining = useRemaining(endsAt);
-  let scale = 1;
+  let blur = 0;
   if (phase === 'question') {
     const progress = 1 - remaining / Math.max(1, endsAt - startedAt);
-    scale = ZOOM_START - (ZOOM_START - ZOOM_END) * Math.min(1, Math.max(0, progress));
+    blur = BLUR_START - (BLUR_START - BLUR_END) * Math.min(1, Math.max(0, progress));
   }
   return (
     <div className="relative mx-auto aspect-[16/9] w-full max-w-xl overflow-hidden rounded-2xl shadow-xl ring-1 ring-white/15">
@@ -63,9 +63,10 @@ function ZoomedImage(props: { src: string; zoom: { x: number; y: number }; phase
         draggable={false}
         className="h-full w-full select-none object-cover"
         style={{
-          transform: `scale(${scale})`,
-          transformOrigin: `${zoom.x}% ${zoom.y}%`,
-          transition: phase === 'reveal' ? 'transform 0.6s ease-out' : 'transform 0.12s linear',
+          filter: `blur(${blur.toFixed(1)}px)`,
+          // Léger agrandissement pendant le flou pour masquer les bords transparents.
+          transform: blur > 0 ? 'scale(1.12)' : 'scale(1)',
+          transition: phase === 'reveal' ? 'filter 0.6s ease-out, transform 0.6s ease-out' : 'filter 0.12s linear',
         }}
       />
     </div>

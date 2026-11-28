@@ -72,5 +72,20 @@
   {"d": "difficile", "q": "Quel artiste japonais a réalisé cette estampe ?", "a": ["Hokusai", "Katsushika Hokusai"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Tsunami_by_hokusai_19th_century.jpg/500px-Tsunami_by_hokusai_19th_century.jpg"},
   {"d": "moyen", "q": "Qui a peint cette fresque ?", "a": ["Michel-Ange", "Michelangelo"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg/500px-Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg"},
   {"d": "difficile", "q": "Qui a peint ce tableau ?", "a": ["Gustav Klimt", "Klimt"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg/500px-The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg"},
-  {"d": "difficile", "q": "Qui a peint ce tableau ?", "a": ["Diego Velázquez", "Velázquez", "Velasquez"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Las_Meninas%2C_by_Diego_Vel%C3%A1zquez%2C_from_Prado_in_Google_Earth.jpg/500px-Las_Meninas%2C_by_Diego_Vel%C3%A1zquez%2C_from_Prado_in_Google_Earth.jpg"}
+  {"d": "difficile", "q": "Qui a peint ce tableau ?", "a": ["Diego Velázquez", "Velázquez", "Velasquez"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Las_Meninas%2C_by_Diego_Vel%C3%A1zquez%2C_from_Prado_in_Google_Earth.jpg/500px-Las_Meninas%2C_by_Diego_Vel%C3%A1zquez%2C_from_Prado_in_Google_Earth.jpg"},
+  {"d": "facile", "q": "De quelle couleur était le cheval blanc d'Henri IV ?", "a": ["Blanc"]},
+  {"d": "facile", "q": "Combien de couleurs compte un arc-en-ciel ?", "a": ["7", "sept"]},
+  {"d": "facile", "q": "Quel est le féminin de « canard » ?", "a": ["Cane"]},
+  {"d": "facile", "q": "Quel instrument mesure la température ?", "a": ["Thermomètre"]},
+  {"d": "facile", "q": "Dans quel conte une princesse vit-elle avec sept nains ?", "a": ["Blanche-Neige", "Blanche Neige"]},
+  {"d": "moyen", "q": "Combien de pièces compte un jeu d'échecs complet, les deux camps réunis ?", "a": ["32"]},
+  {"d": "moyen", "q": "Quel est le pluriel de « œil » ?", "a": ["Yeux"]},
+  {"d": "moyen", "q": "Quel marsupial sauteur est un symbole de l'Australie ?", "a": ["Kangourou"]},
+  {"d": "moyen", "q": "Combien d'arêtes possède un cube ?", "a": ["12", "douze"]},
+  {"d": "moyen", "q": "Qui a écrit « Le Tour du monde en quatre-vingts jours » ?", "a": ["Jules Verne", "Verne"]},
+  {"d": "difficile", "q": "Comment appelle-t-on un nombre divisible uniquement par 1 et par lui-même ?", "a": ["Nombre premier", "Premier"]},
+  {"d": "difficile", "q": "Quelle langue construite a été créée par Zamenhof en 1887 ?", "a": ["Espéranto"]},
+  {"d": "difficile", "q": "Quelle ville était la capitale des ducs de Bourgogne ?", "a": ["Dijon"]},
+  {"d": "difficile", "q": "Qui a écrit « L'Étranger » ?", "a": ["Albert Camus", "Camus"]},
+  {"d": "difficile", "q": "Combien de cases compte une grille de sudoku classique ?", "a": ["81"]}
 ]

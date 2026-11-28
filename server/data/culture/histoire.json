@@ -65,5 +65,20 @@
   {"d": "moyen", "q": "Qui est ce Premier ministre britannique ?", "a": ["Winston Churchill", "Churchill"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Sir_Winston_Churchill_souriant.jpg/500px-Sir_Winston_Churchill_souriant.jpg"},
   {"d": "moyen", "q": "Qui est ce personnage historique ?", "a": ["Gandhi", "Mahatma Gandhi"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Mahatma-Gandhi%2C_studio%2C_1931.jpg/500px-Mahatma-Gandhi%2C_studio%2C_1931.jpg"},
   {"d": "difficile", "q": "Qui est cette reine de France ?", "a": ["Marie-Antoinette", "Marie Antoinette"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Marie-Antoinette_par_%C3%89._Vig%C3%A9e_Le_Brun_1778_-_Breteuil.jpg/500px-Marie-Antoinette_par_%C3%89._Vig%C3%A9e_Le_Brun_1778_-_Breteuil.jpg"},
-  {"d": "difficile", "q": "Qui est cette souveraine britannique ?", "a": ["Victoria", "Reine Victoria"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Queen_Victoria_by_Bassano_1887.JPG/500px-Queen_Victoria_by_Bassano_1887.JPG"}
+  {"d": "difficile", "q": "Qui est cette souveraine britannique ?", "a": ["Victoria", "Reine Victoria"], "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Queen_Victoria_by_Bassano_1887.JPG/500px-Queen_Victoria_by_Bassano_1887.JPG"},
+  {"d": "facile", "q": "Qui fut le premier président des États-Unis ?", "a": ["George Washington", "Washington"]},
+  {"d": "facile", "q": "Quel monument parisien a été construit pour l'Exposition universelle de 1889 ?", "a": ["Tour Eiffel", "La tour Eiffel"]},
+  {"d": "facile", "q": "Quel pays a envoyé le premier homme dans l'espace ?", "a": ["URSS", "Union soviétique"]},
+  {"d": "facile", "q": "Comment s'appelait le premier homme envoyé dans l'espace ?", "a": ["Iouri Gagarine", "Gagarine", "Youri Gagarine"]},
+  {"d": "facile", "q": "Quelle guerre a opposé le Nord et le Sud des États-Unis de 1861 à 1865 ?", "a": ["Guerre de Sécession", "Sécession"]},
+  {"d": "moyen", "q": "En quelle année Constantinople est-elle tombée aux mains des Ottomans ?", "a": ["1453"]},
+  {"d": "moyen", "q": "Quel marchand vénitien a raconté son voyage en Chine au XIIIe siècle ?", "a": ["Marco Polo"]},
+  {"d": "moyen", "q": "Quel pays a offert la statue de la Liberté aux États-Unis ?", "a": ["France"]},
+  {"d": "moyen", "q": "Sous la présidence de qui la peine de mort a-t-elle été abolie en France en 1981 ?", "a": ["François Mitterrand", "Mitterrand"]},
+  {"d": "moyen", "q": "Près de quelle ville a été signé l'armistice du 11 novembre 1918 ?", "a": ["Compiègne", "Rethondes"]},
+  {"d": "difficile", "q": "Quel roi de France était surnommé « le Bien-Aimé » ?", "a": ["Louis XV", "Louis 15"]},
+  {"d": "difficile", "q": "Quel était le sigle des services secrets de l'URSS de 1954 à 1991 ?", "a": ["KGB"]},
+  {"d": "difficile", "q": "Quelle bataille de 1916 dans la Meuse est l'une des plus longues de la Première Guerre mondiale ?", "a": ["Verdun", "Bataille de Verdun"]},
+  {"d": "difficile", "q": "Quel chef apache a longtemps résisté à l'armée américaine au XIXe siècle ?", "a": ["Geronimo", "Géronimo"]},
+  {"d": "difficile", "q": "En quelle année les pièces et billets en euros ont-ils été mis en circulation ?", "a": ["2002"]}
 ]

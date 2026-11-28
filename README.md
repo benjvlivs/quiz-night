@@ -19,7 +19,7 @@ le premier qui tape la bonne réponse marque le plus de points.
     dont certaines avec une image (tableaux, monuments, animaux, instruments…) ;
   - **Géographie** : drapeaux, capitales et pays des 196 pays ;
   - **Blind test** : 9 genres, avec des extraits Deezer de 30 s lancés en même temps chez tout le monde ;
-  - **League of Legends** : splash art zoomé, sort → champion.
+  - **League of Legends** : splash art flou qui se défloute, sort → champion.
 - **Questions enchaînées sans temps mort** : la suivante est préparée pendant la révélation.
 - **Réponses en saisie libre**, avec des essais illimités et un bouton **Passer** :
   - accents, majuscules et articles sont ignorés, et les fautes de frappe tolérées ;

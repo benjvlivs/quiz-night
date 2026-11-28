@@ -50,7 +50,7 @@ export const BLINDTEST_GENRES = [
 ] as const;
 
 export const LOL_MODES = [
-  { id: 'lol-splash', label: 'Splash art zoomé', emoji: '🔍' },
+  { id: 'lol-splash', label: 'Splash art flou', emoji: '🔍' },
   { id: 'lol-sort', label: 'Sort → champion', emoji: '✨' },
 ] as const;
 
@@ -132,8 +132,6 @@ export interface ServerToClientEvents {
 /** Petit délai entre l'affichage de la question et le top départ, pour que l'extrait démarre pile en même temps chez tous. */
 export const QUESTION_LEAD_MS = 800;
 export const REVEAL_MS = 5_000;
-export const LEADERBOARD_MS = 7_000;
-export const LEADERBOARD_EVERY = 10;
 
 /**
  * Points d'une bonne réponse, selon la rapidité ET l'ordre d'arrivée :
@@ -149,7 +147,7 @@ export function pointsFor(rank: number, elapsedMs: number, durationMs: number): 
   return Math.round(raw / 10) * 10;
 }
 
-export type GamePhase = 'question' | 'reveal' | 'leaderboard' | 'ended';
+export type GamePhase = 'question' | 'reveal' | 'ended';
 
 /** Question telle qu'envoyée aux joueurs : jamais la réponse dedans. */
 export interface PublicQuestion {
@@ -161,9 +159,7 @@ export interface PublicQuestion {
   image?: string;
   /** Blind test : chemin de l'extrait sur notre serveur (/media/…), à préfixer par l'URL du serveur. */
   audio?: string;
-  /** Image zoomée qui se dézoome pendant la question : point de départ du zoom, en % de l'image. */
-  zoom?: { x: number; y: number };
-  /** Style d'affichage de l'image. */
+  /** Style d'affichage de l'image (« splash » : floue au départ, elle se défloute pendant la question). */
   imageStyle?: 'flag' | 'icon' | 'splash' | 'photo';
 }
 
@@ -184,6 +180,14 @@ export interface FoundEntry {
   timeMs: number;
 }
 
+/** Ce qu'un joueur a tapé (affiché à tous à la révélation seulement). */
+export interface PlayerAnswer {
+  playerId: string;
+  /** Bonne réponse tapée, ou dernière tentative ratée. */
+  text: string;
+  correct: boolean;
+}
+
 export interface GameView {
   phase: GamePhase;
   /** Index de la question courante, à partir de 1. */
@@ -199,9 +203,11 @@ export interface GameView {
   passed: string[];
   /** Uniquement pendant la révélation. */
   answer: RevealedAnswer | null;
+  /** Révélation : ce que chaque joueur a tapé. */
+  playerAnswers?: PlayerAnswer[];
   /** Révélation : temps restant au moment où la question s'est arrêtée (timer figé). */
   stoppedRemainingMs?: number;
-  /** Médias de la question suivante, à précharger pendant la révélation / le classement. */
+  /** Médias de la question suivante, à précharger pendant la révélation. */
   next?: { audio?: string; image?: string };
 }
 
