@@ -14,6 +14,16 @@ export const AVATARS = [
   '👽', '🤖', '👻', '🎃', '🤡', '🐲', '🧙', '🧛', '🦸', '💀',
 ] as const;
 
+/** Les jeux disponibles sur le site (un salon = un jeu). */
+export const GAME_KINDS = [
+  { id: 'quiz', label: 'Quiz', emoji: '🧠', description: 'Culture G, géographie, logique, LoL… et du blind test si tu veux.', maxPlayers: 12, ready: true },
+  { id: 'blindtest', label: 'Blind test', emoji: '🎵', description: 'Que de la musique : trouve le titre ou l’artiste.', maxPlayers: 12, ready: true },
+  { id: 'dessin', label: 'Dessin', emoji: '✏️', description: 'Un joueur dessine, les autres devinent le mot.', maxPlayers: 12, ready: false },
+  { id: 'cartes', label: 'Boum !', emoji: '🃏', description: 'Jeu de cartes : vide ta main avant les autres.', maxPlayers: 8, ready: false },
+] as const;
+export type GameKind = (typeof GAME_KINDS)[number]['id'];
+export const gameKindMeta = (kind: GameKind) => GAME_KINDS.find((k) => k.id === kind)!;
+
 export const QUESTION_COUNTS = [10, 20, 30, 50, 100] as const;
 export const TIMES_PER_QUESTION = [10, 15, 20, 30] as const;
 
@@ -35,6 +45,7 @@ export const CULTURE_THEMES = [
   { id: 'musique', label: 'Musique', emoji: '🎵' },
   { id: 'belgique', label: 'Belgique', emoji: '🇧🇪' },
   { id: 'logique', label: 'Logique', emoji: '🧩' },
+  { id: 'vrai-faux', label: 'Vrai ou faux', emoji: '⚖️' },
 ] as const;
 
 export const BLINDTEST_GENRES = [
@@ -86,6 +97,16 @@ export const DEFAULT_SETTINGS: GameSettings = {
   lolModes: [],
 };
 
+/** Réglages par défaut d'un salon « Blind test ». */
+export const DEFAULT_BLINDTEST_SETTINGS: GameSettings = {
+  questionCount: 20,
+  difficulty: 'melange',
+  timePerQuestion: 20,
+  cultureThemes: [],
+  blindtestGenres: ['pop', 'annees-2000', 'variete-fr', 'rap-fr'],
+  lolModes: [],
+};
+
 export interface PublicPlayer {
   id: string;
   pseudo: string;
@@ -99,6 +120,7 @@ export type RoomPhase = 'lobby' | 'playing' | 'ended';
 
 export interface RoomState {
   code: string;
+  kind: GameKind;
   phase: RoomPhase;
   hostId: string;
   players: PublicPlayer[];
@@ -108,7 +130,7 @@ export interface RoomState {
 export type Ack<T = object> = (res: ({ ok: true } & T) | { ok: false; error: string }) => void;
 
 export interface ClientToServerEvents {
-  'room:create': (profile: Profile, ack: Ack<{ code: string }>) => void;
+  'room:create': (data: { profile: Profile; kind: GameKind }, ack: Ack<{ code: string }>) => void;
   'room:join': (data: { code: string; profile: Profile }, ack: Ack) => void;
   'room:leave': () => void;
   'room:settings': (settings: GameSettings, ack: Ack) => void;
@@ -159,6 +181,8 @@ export interface PublicQuestion {
   image?: string;
   /** Blind test : chemin de l'extrait sur notre serveur (/media/…), à préfixer par l'URL du serveur. */
   audio?: string;
+  /** « vraifaux » : un seul essai, deux boutons Vrai / Faux. */
+  answerMode?: 'text' | 'vraifaux';
   /** Style d'affichage de l'image (« splash » : floue au départ, elle se défloute pendant la question). */
   imageStyle?: 'flag' | 'icon' | 'splash' | 'photo';
 }

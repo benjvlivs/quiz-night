@@ -1,4 +1,4 @@
-import { MAX_PLAYERS, MIN_PLAYERS, type GameSettings, type RoomState } from '@shared/types';
+import { gameKindMeta, MIN_PLAYERS, type GameSettings, type RoomState } from '@shared/types';
 import { useState } from 'react';
 import { socket } from '../lib/socket';
 import { Avatar } from './Avatar';
@@ -49,7 +49,9 @@ export function Lobby({ state, me, onLeave }: Props) {
     <main className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-sm text-slate-400">Code du salon</p>
+          <p className="text-sm text-slate-400">
+            {gameKindMeta(state.kind).emoji} {gameKindMeta(state.kind).label} · Code du salon
+          </p>
           <button
             onClick={() => copy('code')}
             className="font-mono text-5xl font-black tracking-[0.2em] text-fuchsia-400 transition hover:text-fuchsia-300"
@@ -74,7 +76,7 @@ export function Lobby({ state, me, onLeave }: Props) {
           <h2 className="mb-4 flex items-baseline justify-between text-lg font-bold">
             Joueurs
             <span className="text-sm font-medium text-slate-400">
-              {state.players.length}/{MAX_PLAYERS}
+              {state.players.length}/{gameKindMeta(state.kind).maxPlayers}
             </span>
           </h2>
           <ul className="space-y-2">
@@ -116,7 +118,12 @@ export function Lobby({ state, me, onLeave }: Props) {
             Configuration{' '}
             {!isHost && <span className="text-sm font-normal text-slate-400">(choisie par le maître du salon)</span>}
           </h2>
-          <SettingsPanel settings={state.settings} editable={isHost} onChange={changeSettings} />
+          <SettingsPanel
+            settings={state.settings}
+            editable={isHost}
+            onChange={changeSettings}
+            musicOnly={state.kind === 'blindtest'}
+          />
         </section>
       </div>
 

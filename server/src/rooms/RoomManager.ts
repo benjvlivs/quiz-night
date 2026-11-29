@@ -7,7 +7,10 @@ import {
   DEFAULT_SETTINGS,
   DIFFICULTIES,
   LOL_MODES,
-  MAX_PLAYERS,
+  DEFAULT_BLINDTEST_SETTINGS,
+  GAME_KINDS,
+  gameKindMeta,
+  type GameKind,
   PSEUDO_MAX,
   QUESTION_COUNTS,
   TIMES_PER_QUESTION,
@@ -34,6 +37,7 @@ export interface Player {
 
 export interface Room {
   code: string;
+  kind: GameKind;
   phase: RoomPhase;
   hostId: string;
   players: Map<string, Player>;
@@ -53,14 +57,16 @@ export class RoomManager {
     return this.rooms.get(code.toUpperCase());
   }
 
-  create(profile: Profile, socketId: string): Room {
+  create(profile: Profile, kind: GameKind, socketId: string): Room {
+    if (!GAME_KINDS.some((k) => k.id === kind && k.ready)) throw new RoomError('Ce jeu n’est pas encore disponible.');
     const p = sanitizeProfile(profile);
     const room: Room = {
       code: this.generateCode(),
       phase: 'lobby',
       hostId: p.playerId,
       players: new Map(),
-      settings: { ...DEFAULT_SETTINGS },
+      kind,
+      settings: kind === 'blindtest' ? { ...DEFAULT_BLINDTEST_SETTINGS } : { ...DEFAULT_SETTINGS },
     };
     this.rooms.set(room.code, room);
     this.addPlayer(room, p, socketId);
@@ -92,7 +98,8 @@ export class RoomManager {
       return { room, previousSocketId };
     }
 
-    if (room.players.size >= MAX_PLAYERS) throw new RoomError(`Salon complet (${MAX_PLAYERS} joueurs max).`);
+    const max = gameKindMeta(room.kind).maxPlayers;
+    if (room.players.size >= max) throw new RoomError(`Salon complet (${max} joueurs max).`);
     const taken = [...room.players.values()].some((pl) => pl.pseudo.toLowerCase() === p.pseudo.toLowerCase());
     if (taken) throw new RoomError('Ce pseudo est déjà pris dans ce salon.');
 
@@ -135,6 +142,8 @@ export class RoomManager {
     const room = this.requireHost(socketId);
     if (room.phase !== 'lobby') throw new RoomError('La partie a déjà commencé.');
     room.settings = sanitizeSettings(settings);
+    // Salon « Blind test » : uniquement de la musique.
+    if (room.kind === 'blindtest') room.settings = { ...room.settings, cultureThemes: [], lolModes: [] };
     this.onChange(room);
   }
 
@@ -168,6 +177,7 @@ export class RoomManager {
   toState(room: Room): RoomState {
     return {
       code: room.code,
+      kind: room.kind,
       phase: room.phase,
       hostId: room.hostId,
       settings: room.settings,

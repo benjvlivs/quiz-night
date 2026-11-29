@@ -89,7 +89,7 @@ export function Game({ state, game, me, onLeave }: Props) {
             />
 
             {game.phase === 'question' ? (
-              <AnswerInput mine={mine} passed={passed} questionKey={questionKey} />
+              <AnswerInput mine={mine} passed={passed} questionKey={questionKey} mode={game.question.answerMode} />
             ) : (
               <div className="animate-pop rounded-2xl border border-emerald-400/50 bg-emerald-500/10 p-5 text-center">
                 <p className="text-sm uppercase tracking-wider text-emerald-300/80">La réponse était</p>
@@ -106,7 +106,9 @@ export function Game({ state, game, me, onLeave }: Props) {
                   {mine
                     ? `✅ Tu as trouvé en ${(mine.timeMs / 1000).toFixed(1).replace('.', ',')} s : +${mine.points} pts (${mine.rank === 1 ? '1er' : `${mine.rank}e`})`
                     : passed
-                      ? 'Tu as passé cette question ⏭'
+                      ? game.question.answerMode === 'vraifaux'
+                        ? 'Raté pour cette fois ❌'
+                        : 'Tu as passé cette question ⏭'
                       : 'Pas trouvé cette fois 😅'}
                 </p>
               </div>

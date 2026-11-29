@@ -4,7 +4,15 @@ import { play } from '../../lib/sounds';
 import { socket } from '../../lib/socket';
 
 /** Champ de réponse : essais illimités, rouge si faux, vert et verrouillé si juste. */
-export function AnswerInput({ mine, passed, questionKey }: { mine: FoundEntry | undefined; passed: boolean; questionKey: string }) {
+interface Props {
+  mine: FoundEntry | undefined;
+  passed: boolean;
+  questionKey: string;
+  /** « vraifaux » : deux boutons, un seul essai. */
+  mode?: 'text' | 'vraifaux';
+}
+
+export function AnswerInput({ mine, passed, questionKey, mode = 'text' }: Props) {
   const [text, setText] = useState('');
   const [wrong, setWrong] = useState<string | null>(null);
   const [shaking, setShaking] = useState(false);
@@ -41,6 +49,35 @@ export function AnswerInput({ mine, passed, questionKey }: { mine: FoundEntry | 
       input.current?.focus();
     });
   };
+
+  if (mode === 'vraifaux' && !mine && !passed) {
+    const choose = (choice: 'Vrai' | 'Faux') => {
+      if (pending) return;
+      setPending(true);
+      socket.emit('game:answer', choice, (res) => {
+        setPending(false);
+        if (res.ok) play(res.correct ? 'correct' : 'wrong');
+      });
+    };
+    return (
+      <div className="grid grid-cols-2 gap-3">
+        <button className="btn bg-emerald-600 py-6 text-2xl text-white hover:bg-emerald-500" disabled={pending} onClick={() => choose('Vrai')}>
+          ✅ Vrai
+        </button>
+        <button className="btn bg-rose-600 py-6 text-2xl text-white hover:bg-rose-500" disabled={pending} onClick={() => choose('Faux')}>
+          ❌ Faux
+        </button>
+      </div>
+    );
+  }
+
+  if (passed && mode === 'vraifaux') {
+    return (
+      <div className="animate-shake rounded-2xl border-2 border-rose-500/70 bg-rose-500/15 px-5 py-4 text-center text-xl font-bold text-rose-300">
+        ❌ Raté ! On attend les autres…
+      </div>
+    );
+  }
 
   if (passed) {
     return (

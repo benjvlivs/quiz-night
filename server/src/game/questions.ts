@@ -50,6 +50,8 @@ interface RawQuestion {
   d: Level;
   /** Image facultative (ex. Wikimedia Commons), servie par notre serveur. */
   img?: string;
+  /** Explication facultative affichée à la révélation (ex. pour le vrai ou faux). */
+  e?: string;
 }
 
 /** Images des questions déjà téléchargées (réutilisées d'une partie à l'autre, ~50 Ko chacune). */
@@ -83,8 +85,15 @@ export function loadQuestionBank() {
           const q: Question = {
             id,
             answers: r.a,
-            reveal: { text: r.a[0] },
-            public: { category: 'culture', themeLabel: theme.label, themeEmoji: theme.emoji, difficulty: r.d, prompt: r.q },
+            reveal: { text: r.a[0], detail: r.e },
+            public: {
+              category: 'culture',
+              themeLabel: theme.label,
+              themeEmoji: theme.emoji,
+              difficulty: r.d,
+              prompt: r.q,
+              answerMode: theme.id === 'vrai-faux' ? 'vraifaux' : 'text',
+            },
           };
           if (r.img) {
             const url = r.img;

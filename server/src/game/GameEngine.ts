@@ -113,6 +113,12 @@ export class GameEngine {
     const shown = input.trim().slice(0, 40);
     if (!isCorrect(input, q.answers, q.rejects)) {
       this.typed.set(playerId, { text: shown, correct: false });
+      // Vrai ou faux : un seul essai (sinon il suffirait d'essayer les deux).
+      if (q.public.answerMode === 'vraifaux') {
+        this.passed.add(playerId);
+        if (this.everyoneDone()) this.reveal();
+        else this.emit();
+      }
       return { ok: true, correct: false };
     }
     this.typed.set(playerId, { text: shown, correct: true });

@@ -9,6 +9,8 @@ import {
 } from '@shared/types';
 
 interface Props {
+  /** Salon « blindtest » : seuls le nombre de morceaux, le temps et les genres sont proposés. */
+  musicOnly?: boolean;
   settings: GameSettings;
   editable: boolean;
   onChange: (s: GameSettings) => void;
@@ -59,7 +61,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-export function SettingsPanel({ settings, editable, onChange }: Props) {
+export function SettingsPanel({ settings, editable, onChange, musicOnly = false }: Props) {
   const set = (patch: Partial<GameSettings>) => onChange({ ...settings, ...patch });
   const allThemes = settings.cultureThemes.length === CULTURE_THEMES.length;
   const allGenres = settings.blindtestGenres.length === BLINDTEST_GENRES.length;
@@ -67,7 +69,7 @@ export function SettingsPanel({ settings, editable, onChange }: Props) {
 
   return (
     <div className="space-y-5">
-      <Section title="Nombre de questions">
+      <Section title={musicOnly ? 'Nombre de morceaux' : 'Nombre de questions'}>
         <Segmented
           options={QUESTION_COUNTS}
           value={settings.questionCount}
@@ -76,7 +78,7 @@ export function SettingsPanel({ settings, editable, onChange }: Props) {
         />
       </Section>
 
-      <Section title="Temps par question">
+      <Section title={musicOnly ? 'Temps par morceau' : 'Temps par question'}>
         <Segmented
           options={TIMES_PER_QUESTION}
           value={settings.timePerQuestion}
@@ -86,6 +88,7 @@ export function SettingsPanel({ settings, editable, onChange }: Props) {
         />
       </Section>
 
+      {!musicOnly && (
       <Section title="Difficulté (culture G)">
         <Segmented
           options={DIFFICULTIES.map((d) => d.id)}
@@ -96,6 +99,9 @@ export function SettingsPanel({ settings, editable, onChange }: Props) {
         />
       </Section>
 
+      )}
+
+      {!musicOnly && (
       <Section title="🧠 Culture G">
         <div className="flex flex-wrap gap-2">
           {CULTURE_THEMES.map((t) => {
@@ -124,7 +130,9 @@ export function SettingsPanel({ settings, editable, onChange }: Props) {
         </div>
       </Section>
 
-      <Section title="🎵 Blind test">
+      )}
+
+      <Section title={musicOnly ? '🎵 Genres' : '🎵 Blind test'}>
         <div className="flex flex-wrap gap-2">
           {BLINDTEST_GENRES.map((g) => {
             const on = settings.blindtestGenres.includes(g.id);
@@ -152,6 +160,7 @@ export function SettingsPanel({ settings, editable, onChange }: Props) {
         </div>
       </Section>
 
+      {!musicOnly && (
       <Section title="⚔️ League of Legends">
         <div className="flex flex-wrap gap-2">
           {LOL_MODES.map((m) => {
@@ -170,6 +179,7 @@ export function SettingsPanel({ settings, editable, onChange }: Props) {
           })}
         </div>
       </Section>
+      )}
     </div>
   );
 }

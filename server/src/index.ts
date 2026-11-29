@@ -51,11 +51,11 @@ function safe(ack: ((res: { ok: false; error: string }) => void) | undefined, fn
 }
 
 io.on('connection', (socket) => {
-  socket.on('room:create', (profile, ack) =>
+  socket.on('room:create', (data, ack) =>
     safe(ack, () => {
       // Un socket ne peut être que dans un salon à la fois.
       rooms.leave(socket.id);
-      const room = rooms.create(profile, socket.id);
+      const room = rooms.create(data?.profile, data?.kind ?? 'quiz', socket.id);
       socket.join(room.code);
       ack({ ok: true, code: room.code });
       socket.emit('room:state', rooms.toState(room));
@@ -113,9 +113,11 @@ io.on('connection', (socket) => {
       const connected = [...room.players.values()].filter((p) => p.socketId).length;
       if (connected < MIN_PLAYERS) throw new RoomError(`Il faut au moins ${MIN_PLAYERS} joueurs connectés.`);
       const { cultureThemes, blindtestGenres, lolModes } = room.settings;
+      if (room.kind === 'blindtest' && blindtestGenres.length === 0) throw new RoomError('Coche au moins un genre musical.');
       if (cultureThemes.length + blindtestGenres.length + lolModes.length === 0) {
         throw new RoomError('Coche au moins un thème, un genre musical ou un mini-jeu LoL.');
       }
+      if (room.kind !== 'quiz' && room.kind !== 'blindtest') throw new RoomError('Ce jeu n’est pas encore disponible.');
       if (room.phase !== 'lobby' || starting.has(room.code)) throw new RoomError('La partie est déjà lancée.');
     } catch (err) {
       return ack({ ok: false, error: err instanceof RoomError ? err.message : 'Erreur serveur.' });
