@@ -5,6 +5,7 @@ import { Avatar } from './Avatar';
 import { SettingsPanel } from './SettingsPanel';
 import { SoundControls } from './SoundControls';
 import { DrawSettingsPanel } from './draw/DrawSettingsPanel';
+import { CardSettingsPanel } from './cards/CardSettingsPanel';
 
 interface Props {
   state: RoomState;
@@ -20,7 +21,7 @@ export function Lobby({ state, me, onLeave }: Props) {
   const link = `${location.origin}/salon/${state.code}`;
   const connectedCount = state.players.filter((p) => p.connected).length;
   const { cultureThemes, blindtestGenres, lolModes = [] } = state.settings;
-  const hasContent = state.kind === 'dessin' || cultureThemes.length + blindtestGenres.length + lolModes.length > 0;
+  const hasContent = state.kind === 'dessin' || state.kind === 'cartes' || cultureThemes.length + blindtestGenres.length + lolModes.length > 0;
   const canStart = connectedCount >= MIN_PLAYERS && hasContent;
 
   const copy = async (what: 'code' | 'link') => {
@@ -119,7 +120,13 @@ export function Lobby({ state, me, onLeave }: Props) {
             Configuration{' '}
             {!isHost && <span className="text-sm font-normal text-slate-400">(choisie par le maître du salon)</span>}
           </h2>
-          {state.kind === 'dessin' ? (
+          {state.kind === 'cartes' ? (
+            <CardSettingsPanel
+              settings={state.cardSettings}
+              editable={isHost}
+              onChange={(s) => socket.emit('room:cardSettings', s, (res) => !res.ok && setError(res.error))}
+            />
+          ) : state.kind === 'dessin' ? (
             <DrawSettingsPanel
               settings={state.drawSettings}
               editable={isHost}

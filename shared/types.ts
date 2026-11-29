@@ -19,7 +19,7 @@ export const GAME_KINDS = [
   { id: 'quiz', label: 'Quiz', emoji: '🧠', description: 'Culture G, géographie, logique, LoL… et du blind test si tu veux.', maxPlayers: 12, ready: true },
   { id: 'blindtest', label: 'Blind test', emoji: '🎵', description: 'Que de la musique : trouve le titre ou l’artiste.', maxPlayers: 12, ready: true },
   { id: 'dessin', label: 'Dessin', emoji: '✏️', description: 'Un joueur dessine, les autres devinent le mot.', maxPlayers: 12, ready: true },
-  { id: 'cartes', label: 'Boum !', emoji: '🃏', description: 'Jeu de cartes : vide ta main avant les autres.', maxPlayers: 8, ready: false },
+  { id: 'cartes', label: 'Boum !', emoji: '🃏', description: 'Jeu de cartes : vide ta main avant les autres.', maxPlayers: 8, ready: true },
 ] as const;
 export type GameKind = (typeof GAME_KINDS)[number]['id'];
 export const gameKindMeta = (kind: GameKind) => GAME_KINDS.find((k) => k.id === kind)!;
@@ -126,6 +126,7 @@ export interface RoomState {
   players: PublicPlayer[];
   settings: GameSettings;
   drawSettings: DrawSettings;
+  cardSettings: CardSettings;
 }
 
 export type Ack<T = object> = (res: ({ ok: true } & T) | { ok: false; error: string }) => void;
@@ -147,6 +148,13 @@ export interface ClientToServerEvents {
   'draw:op': (op: DrawOp) => void;
   'draw:undo': () => void;
   'draw:guess': (text: string) => void;
+  'room:cardSettings': (settings: CardSettings, ack: Ack) => void;
+  'cards:play': (cardId: string, choice: { color?: CardColor; target?: string }) => void;
+  'cards:draw': () => void;
+  /** Garder la carte piochée et finir son tour. */
+  'cards:keep': () => void;
+  'cards:boum': () => void;
+  'cards:catch': (playerId: string) => void;
 }
 
 export interface ServerToClientEvents {
@@ -163,6 +171,7 @@ export interface ServerToClientEvents {
   /** Au dessinateur seulement : les mots proposés, puis le mot choisi. */
   'draw:words': (words: string[]) => void;
   'draw:word': (word: string | null) => void;
+  'cards:state': (view: CardView) => void;
 }
 
 // --- Partie -------------------------------------------------------------------
@@ -306,4 +315,82 @@ export interface ChatMessage {
   kind: 'guess' | 'found' | 'close' | 'system';
   playerId?: string;
   text: string;
+}
+
+// --- Jeu de cartes « Boum ! » -----------------------------------------------------
+
+export const CARD_COLORS = [
+  { id: 'feu', label: 'Feu', emoji: '🔥', hex: '#ef4444' },
+  { id: 'eau', label: 'Eau', emoji: '💧', hex: '#3b82f6' },
+  { id: 'plante', label: 'Plante', emoji: '🌿', hex: '#22c55e' },
+  { id: 'eclair', label: 'Éclair', emoji: '⚡', hex: '#eab308' },
+] as const;
+export type CardColor = (typeof CARD_COLORS)[number]['id'];
+/** Valeurs : chiffres, puis spéciales de couleur, puis jokers (sans couleur). */
+export type CardValue = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '+2' | 'saute' | 'sens' | 'joker' | '+4' | 'echange';
+
+export interface Card {
+  id: string;
+  /** null pour les jokers. */
+  color: CardColor | null;
+  value: CardValue;
+}
+
+export const CARD_ROUNDS = [1, 3, 5] as const;
+export const CARD_HAND_SIZES = [5, 7] as const;
+export const CARD_TURN_MS = 30_000;
+export const CARD_ROUND_END_MS = 8_000;
+
+export interface CardSettings {
+  rounds: (typeof CARD_ROUNDS)[number];
+  handSize: (typeof CARD_HAND_SIZES)[number];
+}
+export const DEFAULT_CARD_SETTINGS: CardSettings = { rounds: 3, handSize: 7 };
+
+export interface CardSeat {
+  playerId: string;
+  count: number;
+  /** A crié « Boum ! » (protégé quand il ne lui reste qu'une carte). */
+  declared: boolean;
+  /** N'a plus qu'une carte sans avoir crié « Boum ! » : les autres peuvent l'attraper. */
+  exposed: boolean;
+}
+
+export interface CardView {
+  phase: 'playing' | 'roundEnd' | 'ended';
+  round: number;
+  totalRounds: number;
+  currentPlayerId: string;
+  /** 1 = sens des aiguilles d'une montre, -1 = sens inverse. */
+  direction: 1 | -1;
+  topCard: Card;
+  /** Couleur à jouer (celle de la carte du dessus, ou celle choisie après un joker). */
+  currentColor: CardColor;
+  drawPile: number;
+  seats: CardSeat[];
+  /** Mes cartes (chaque joueur ne reçoit que les siennes). */
+  hand: Card[];
+  /** Carte que je viens de piocher et que je peux jouer tout de suite. */
+  drawn: Card | null;
+  turnStartedAt: number;
+  turnEndsAt: number;
+  /** Dernière action, ex. « Bob pose un +2 : Chloé pioche 2 cartes ». */
+  log: string;
+  roundWinnerId: string | null;
+  /** Fin de manche : points gagnés par le vainqueur et cartes restantes de chacun. */
+  roundPoints: number;
+  revealedHands: { playerId: string; cards: Card[] }[];
+}
+
+/** Points d'une carte restant en main en fin de manche (gagnés par le vainqueur). */
+export function cardPoints(c: Card): number {
+  if (c.value === 'joker' || c.value === '+4' || c.value === 'echange') return 50;
+  if (c.value === '+2' || c.value === 'saute' || c.value === 'sens') return 20;
+  return Number(c.value);
+}
+
+/** Une carte peut-elle être posée sur la carte du dessus (avec la couleur courante) ? */
+export function canPlay(card: Card, top: Card, currentColor: CardColor): boolean {
+  if (card.color === null) return true;
+  return card.color === currentColor || card.value === top.value;
 }

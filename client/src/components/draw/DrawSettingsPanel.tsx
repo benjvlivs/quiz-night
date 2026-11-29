@@ -1,6 +1,6 @@
 import { DIFFICULTIES, DRAW_ROUNDS, DRAW_TIMES, DRAW_WORD_CHOICES, type DrawSettings } from '@shared/types';
 
-function Row<T extends string | number>(props: {
+export function Row<T extends string | number>(props: {
   title: string;
   options: readonly T[];
   value: T;

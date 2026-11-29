@@ -1,6 +1,7 @@
 import type { GameView, Profile, RoomState } from '@shared/types';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { CardGame } from '../components/cards/CardGame';
 import { DrawGame } from '../components/draw/DrawGame';
 import { Game } from '../components/game/Game';
 import { Lobby } from '../components/Lobby';
@@ -107,7 +108,9 @@ export function Room() {
 
   return (
     <>
-      {state.phase !== 'lobby' && state.kind === 'dessin' ? (
+      {state.phase !== 'lobby' && state.kind === 'cartes' ? (
+        <CardGame state={state} me={profile.playerId} onLeave={leave} />
+      ) : state.phase !== 'lobby' && state.kind === 'dessin' ? (
         <DrawGame state={state} me={profile.playerId} onLeave={leave} />
       ) : state.phase !== 'lobby' && game ? (
         <Game state={state} game={game} me={profile.playerId} onLeave={leave} />

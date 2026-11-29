@@ -1,12 +1,18 @@
-# 🎯 Quiz entre potes
+# 🎯 Jeux entre potes
 
-Quiz multijoueur en temps réel, à jouer entre potes, par exemple en vocal sur Discord.
-Un joueur crée un salon, partage le code ou le lien, et tout le monde répond en même temps :
-le premier qui tape la bonne réponse marque le plus de points.
+Mini-jeux multijoueurs en temps réel, à jouer entre potes, par exemple en vocal sur Discord.
+Un joueur choisit un jeu, crée un salon et partage le code ou le lien.
+
+| Jeu | Principe |
+|---|---|
+| 🧠 **Quiz** | Culture G (10 thèmes dont Logique et Vrai ou faux), géographie, LoL, blind test : le plus rapide marque le plus |
+| 🎵 **Blind test** | Que de la musique (extraits Deezer synchronisés) : trouve le titre ou l'artiste |
+| ✏️ **Dessin** | Un joueur dessine un mot choisi parmi 3 ou 5, les autres devinent dans le fil de discussion |
+| 🃏 **Boum !** | Jeu de cartes de défausse (2 à 8 joueurs) : même couleur ou même valeur, cartes spéciales, carte Échange, et crie « Boum ! » à une carte |
 
 **Site en ligne :** https://quiz-night-rho.vercel.app
 
-## Fonctionnalités
+## Fonctionnalités du Quiz et du Blind test
 
 - **Sans compte** : pseudo et avatar, mémorisés dans le navigateur
 - **Salons** de 2 à 12 joueurs, avec un code à 5 lettres ou un lien direct `/salon/CODE`
@@ -38,11 +44,28 @@ Le serveur gère le timer, la validation des réponses et les scores.
 - La bonne réponse n'est envoyée aux joueurs qu'à la fin de la question.
 - Les images et les extraits passent par le serveur sous une adresse anonyme (`/media/<jeton>`). Une adresse comme `flagcdn.com/w640/be.png` ou `Ahri_0.jpg` aurait donné la réponse.
 
+## Dessin
+
+- Chacun dessine une fois par manche ; le dessinateur choisit parmi 3 ou 5 mots (`server/data/dessin/mots.json`, 3 niveaux).
+- Dessin partagé en direct (couleurs, tailles, gomme, pot de peinture, annuler, effacer ; souris et tactile).
+- Mot masqué avec lettres dévoilées en indice ; « presque » en privé ; les messages de ceux qui ont trouvé sont cachés aux autres.
+- Points selon la rapidité et l'ordre, +150 pour le dessinateur par joueur qui trouve.
+
+## Boum ! (jeu de cartes)
+
+- 110 cartes : 4 familles (🔥 Feu, 💧 Eau, 🌿 Plante, ⚡ Éclair) de 0 à 9, +2, ⛔ Saute, 🔄 Demi-tour ; jokers 🌈 Joker, 🌈 +4 et 🔀 Échange.
+- Chaque joueur ne reçoit que ses propres cartes ; 30 s par tour (sinon pioche automatique).
+- À une carte sans avoir crié « 💥 Boum ! », les autres peuvent t'attraper (+2 cartes) jusqu'à ce que le joueur suivant joue.
+- Le vainqueur d'une manche marque les points des cartes restantes des autres.
+
 ## Structure
 
 ```
 client/   React + Vite + TailwindCSS (déployé sur Vercel)
 server/   Node.js + Express + Socket.IO, parties en mémoire (déployé sur Render)
+  src/game/     moteur du quiz et du blind test
+  src/draw/     moteur du jeu de dessin
+  src/cards/    moteur de « Boum ! »
   data/culture/<thème>.json   questions écrites
   data/geo/countries.json     pays, capitales, variantes, niveaux
   data/blindtest/genres.json  playlists Deezer par genre

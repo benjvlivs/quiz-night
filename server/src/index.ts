@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import { Server } from 'socket.io';
 import { MIN_PLAYERS, type ClientToServerEvents, type ServerToClientEvents } from '@shared/types';
+import { CardEngine } from './cards/CardEngine';
 import { DrawEngine } from './draw/DrawEngine';
 import { GameEngine } from './game/GameEngine';
 import { serveMedia } from './game/media';
@@ -79,7 +80,7 @@ io.on('connection', (socket) => {
       ack({ ok: true });
       socket.emit('room:state', rooms.toState(room));
       // Reconnexion en pleine partie : on renvoie l'état courant du jeu.
-      if (room.game instanceof DrawEngine) room.game.sync(rooms.findBySocket(socket.id)!.player.id);
+      if (room.game instanceof DrawEngine || room.game instanceof CardEngine) room.game.sync(rooms.findBySocket(socket.id)!.player.id);
       else socket.emit('game:state', room.game instanceof GameEngine ? room.game.view() : null);
     }),
   );
@@ -117,6 +118,10 @@ io.on('connection', (socket) => {
       if (room.phase !== 'lobby') throw new RoomError('La partie est déjà lancée.');
       if (room.kind === 'dessin') {
         startDrawGame(room);
+        return ack({ ok: true });
+      }
+      if (room.kind === 'cartes') {
+        startCardGame(room);
         return ack({ ok: true });
       }
       const { cultureThemes, blindtestGenres, lolModes } = room.settings;
@@ -212,6 +217,38 @@ io.on('connection', (socket) => {
     d?.game.guess(d.playerId, text);
   });
 
+  // --- Cartes ---
+  const cardGame = () => {
+    const found = rooms.findBySocket(socket.id);
+    return found?.room.game instanceof CardEngine ? { game: found.room.game, playerId: found.player.id } : null;
+  };
+  socket.on('room:cardSettings', (s, ack) =>
+    safe(ack, () => {
+      rooms.updateCardSettings(socket.id, s);
+      ack({ ok: true });
+    }),
+  );
+  socket.on('cards:play', (cardId, choice) => {
+    const c = cardGame();
+    c?.game.play(c.playerId, String(cardId), choice ?? {});
+  });
+  socket.on('cards:draw', () => {
+    const c = cardGame();
+    c?.game.draw(c.playerId);
+  });
+  socket.on('cards:keep', () => {
+    const c = cardGame();
+    c?.game.keep(c.playerId);
+  });
+  socket.on('cards:boum', () => {
+    const c = cardGame();
+    c?.game.boum(c.playerId);
+  });
+  socket.on('cards:catch', (target) => {
+    const c = cardGame();
+    c?.game.catch(c.playerId, String(target));
+  });
+
   socket.on('game:replay', () =>
     safe(undefined, () => {
       const room = rooms.requireHost(socket.id);
@@ -240,6 +277,23 @@ function startDrawGame(room: Room) {
         const sid = room.players.get(playerId)?.socketId;
         if (sid) io.to(sid).emit(event, ...args);
       },
+  );
+  room.game = engine;
+  room.phase = 'playing';
+  io.to(room.code).emit('room:state', rooms.toState(room));
+  engine.start();
+}
+
+function startCardGame(room: Room) {
+  room.game?.stop();
+  const engine = new CardEngine(
+    room,
+    room.cardSettings,
+    (playerId, view) => {
+      const sid = room.players.get(playerId)?.socketId;
+      if (sid) io.to(sid).emit('cards:state', view);
+    },
+    () => io.to(room.code).emit('room:state', rooms.toState(room)),
   );
   room.game = engine;
   room.phase = 'playing';
