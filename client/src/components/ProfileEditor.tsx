@@ -1,6 +1,6 @@
 import { AVATAR_STYLES, PSEUDO_MAX, type AvatarStyle, type Profile } from '@shared/types';
 import { useMemo, useState } from 'react';
-import { avatarUri, randomSeed } from '../lib/avatars';
+import { avatarUri, randomSeed, useAvatarStyles } from '../lib/avatars';
 import { Avatar } from './Avatar';
 
 const PER_PAGE = 12;
@@ -9,6 +9,7 @@ const PER_PAGE = 12;
 export function ProfileEditor({ profile, onChange }: { profile: Profile; onChange: (p: Profile) => void }) {
   const currentStyle = (AVATAR_STYLES.find((s) => profile.avatar.startsWith(`${s.id}:`))?.id ?? 'adventurer') as AvatarStyle;
   const [style, setStyle] = useState<AvatarStyle>(currentStyle);
+  useAvatarStyles();
   const [round, setRound] = useState(0);
   // Une page de graines par style ; « D'autres ! » en tire une nouvelle.
   const seeds = useMemo(() => Array.from({ length: PER_PAGE }, () => randomSeed()), [style, round]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -52,7 +53,11 @@ export function ProfileEditor({ profile, onChange }: { profile: Profile; onChang
                 style === s.id ? 'bg-white text-slate-900 shadow' : 'text-slate-400 hover:text-white'
               }`}
             >
-              <img src={avatarUri(`${s.id}:onglet`) ?? ''} alt="" className="h-5 w-5 rounded-md" />
+              {avatarUri(`${s.id}:onglet`) ? (
+                <img src={avatarUri(`${s.id}:onglet`)!} alt="" className="h-5 w-5 rounded-md" />
+              ) : (
+                <span className="h-5 w-5 rounded-md bg-white/20" />
+              )}
               {s.label}
             </button>
           ))}
@@ -70,7 +75,11 @@ export function ProfileEditor({ profile, onChange }: { profile: Profile; onChang
                 }`}
                 aria-label="Choisir cet avatar"
               >
-                <img src={avatarUri(value) ?? ''} alt="" className="h-full w-full" draggable={false} />
+                {avatarUri(value) ? (
+                  <img src={avatarUri(value)!} alt="" className="h-full w-full" draggable={false} />
+                ) : (
+                  <span className="block h-full w-full animate-pulse bg-white/10" />
+                )}
               </button>
             );
           })}
