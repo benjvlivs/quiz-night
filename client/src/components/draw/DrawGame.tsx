@@ -84,7 +84,7 @@ export function DrawGame({ state, me, onLeave }: { state: RoomState; me: string;
               return (
                 <li
                   key={p.id}
-                  className={`flex items-center gap-2 rounded-xl px-2 py-1.5 ${p.id === me ? 'bg-violet-500/20 ring-1 ring-violet-400/40' : ''} ${
+                  className={`flex items-center gap-2 rounded-xl px-2 py-1.5 ${p.id === me ? 'bg-amber-300/15 ring-1 ring-amber-300/50' : ''} ${
                     f ? 'bg-emerald-500/15' : ''
                   }`}
                 >

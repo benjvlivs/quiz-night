@@ -1,4 +1,5 @@
-import { AVATARS, type Profile } from '@shared/types';
+import { isValidAvatar, type Profile } from '@shared/types';
+import { randomAvatar } from './avatars';
 
 // Pseudo + avatar : localStorage (préremplis à la prochaine visite)
 //   + une copie en sessionStorage pour que chaque onglet garde son propre profil.
@@ -24,7 +25,7 @@ export function loadProfile(): Profile {
   return {
     playerId,
     pseudo: typeof saved.pseudo === 'string' ? saved.pseudo : '',
-    avatar: typeof saved.avatar === 'string' ? saved.avatar : AVATARS[Math.floor(Math.random() * AVATARS.length)],
+    avatar: isValidAvatar(saved.avatar) ? saved.avatar : randomAvatar(),
   };
 }
 

@@ -1,5 +1,5 @@
 import {
-  AVATARS,
+  isValidAvatar,
   BLINDTEST_GENRES,
   CODE_ALPHABET,
   CODE_LENGTH,
@@ -302,7 +302,7 @@ function sanitizeProfile(profile: Profile): Profile {
   const playerId = String(profile?.playerId ?? '').slice(0, 64);
   if (!pseudo) throw new RoomError('Choisis un pseudo.');
   if (!playerId) throw new RoomError('Profil invalide, recharge la page.');
-  const avatar = (AVATARS as readonly string[]).includes(profile.avatar) ? profile.avatar : AVATARS[0];
+  const avatar = isValidAvatar(profile.avatar) ? profile.avatar : 'adventurer:potes';
   return { playerId, pseudo, avatar };
 }
 

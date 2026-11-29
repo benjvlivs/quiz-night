@@ -26,7 +26,7 @@ export function Scoreboard({ players, game, me }: { players: PublicPlayer[]; gam
             <div
               key={p.id}
               className={`absolute inset-x-0 flex items-center gap-2 rounded-xl px-2 transition-[top] duration-500 ease-out ${
-                p.id === me ? 'bg-violet-500/20 ring-1 ring-violet-400/40' : ''
+                p.id === me ? 'bg-amber-300/15 ring-1 ring-amber-300/50' : ''
               }`}
               style={{ top: pos * row, height: row - 6 }}
             >

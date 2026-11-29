@@ -19,8 +19,8 @@ export function Row<T extends string | number>(props: {
             type="button"
             disabled={!editable}
             onClick={() => onPick(o)}
-            className={`min-w-14 rounded-xl px-3 py-2 font-semibold transition disabled:cursor-default ${
-              o === value ? 'bg-violet-500 text-white shadow-lg shadow-violet-500/30' : 'bg-white/5 text-slate-400'
+            className={`min-w-14 rounded-xl px-3 py-2 font-display font-semibold transition disabled:cursor-default ${
+              o === value ? 'bg-amber-300 text-slate-900 shadow-lg shadow-amber-300/25' : 'bg-white/5 text-slate-300'
             } ${editable && o !== value ? 'hover:bg-white/10 hover:text-slate-200' : ''}`}
           >
             {render(o)}

@@ -24,6 +24,24 @@ export const GAME_KINDS = [
 export type GameKind = (typeof GAME_KINDS)[number]['id'];
 export const gameKindMeta = (kind: GameKind) => GAME_KINDS.find((k) => k.id === kind)!;
 
+/** Styles d'avatars illustrés (DiceBear). Un avatar s'écrit « style:graine », ex. « adventurer:k3x9 ». */
+export const AVATAR_STYLES = [
+  { id: 'adventurer', label: 'Personnages' },
+  { id: 'bigSmile', label: 'Sourires' },
+  { id: 'funEmoji', label: 'Smileys' },
+  { id: 'bottts', label: 'Robots' },
+  { id: 'lorelei', label: 'Croquis' },
+] as const;
+export type AvatarStyle = (typeof AVATAR_STYLES)[number]['id'];
+
+/** Avatar valide : « style:graine » (illustré) ou l'un des anciens emojis. */
+export function isValidAvatar(v: unknown): v is string {
+  if (typeof v !== 'string') return false;
+  if ((AVATARS as readonly string[]).includes(v)) return true;
+  const [style, seed] = v.split(':');
+  return AVATAR_STYLES.some((s) => s.id === style) && /^[A-Za-z0-9]{1,24}$/.test(seed ?? '');
+}
+
 export const QUESTION_COUNTS = [10, 20, 30, 50, 100] as const;
 export const TIMES_PER_QUESTION = [10, 15, 20, 30] as const;
 

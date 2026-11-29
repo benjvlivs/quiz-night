@@ -21,7 +21,7 @@ export function Ranking({ players, me, gains }: { players: PublicPlayer[]; me: s
             key={p.id}
             style={{ animationDelay: `${i * 60}ms` }}
             className={`flex animate-fade-up items-center gap-3 rounded-xl p-2 pr-4 [animation-fill-mode:both] ${
-              p.id === me ? 'bg-violet-500/20 ring-1 ring-violet-400/50' : 'bg-white/5'
+              p.id === me ? 'bg-amber-300/15 ring-1 ring-amber-300/50' : 'bg-white/5'
             }`}
           >
             <span className="w-9 text-center text-xl font-black text-slate-400">{MEDALS[rank - 1] ?? rank}</span>

@@ -1,27 +1,26 @@
-const COLORS = [
-  'from-violet-500 to-fuchsia-500',
-  'from-cyan-400 to-blue-500',
-  'from-amber-400 to-orange-500',
-  'from-emerald-400 to-teal-500',
-  'from-pink-500 to-rose-500',
-  'from-lime-400 to-green-500',
-];
+import { avatarUri } from '../lib/avatars';
 
-function colorFor(seed: string) {
-  let h = 0;
-  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return COLORS[h % COLORS.length];
-}
+const SIZES = {
+  sm: 'h-9 w-9 text-xl rounded-xl',
+  md: 'h-14 w-14 text-3xl rounded-2xl',
+  lg: 'h-20 w-20 text-5xl rounded-3xl',
+  xl: 'h-28 w-28 text-6xl rounded-[2rem]',
+};
 
-export function Avatar({ emoji, size = 'md', dim = false }: { emoji: string; size?: 'sm' | 'md' | 'lg'; dim?: boolean }) {
-  const s = { sm: 'h-9 w-9 text-xl', md: 'h-14 w-14 text-3xl', lg: 'h-20 w-20 text-5xl' }[size];
+/** Avatar d'un joueur : illustration DiceBear (« style:graine ») ou ancien emoji. */
+export function Avatar({ emoji, size = 'md', dim = false }: { emoji: string; size?: keyof typeof SIZES; dim?: boolean }) {
+  const uri = avatarUri(emoji);
   return (
     <div
-      className={`grid shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${colorFor(emoji)} ${s} ${
+      className={`relative grid shrink-0 place-items-center overflow-hidden bg-gradient-to-br from-violet-200 to-pink-200 shadow-md ring-2 ring-white/70 ${SIZES[size]} ${
         dim ? 'opacity-40 grayscale' : ''
       }`}
     >
-      <span className="drop-shadow">{emoji}</span>
+      {uri ? (
+        <img src={uri} alt="" draggable={false} className="h-full w-full select-none" />
+      ) : (
+        <span className="drop-shadow">{emoji}</span>
+      )}
     </div>
   );
 }

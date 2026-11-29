@@ -2,6 +2,7 @@ import { gameKindMeta, MIN_PLAYERS, type GameSettings, type RoomState } from '@s
 import { useState } from 'react';
 import { socket } from '../lib/socket';
 import { Avatar } from './Avatar';
+import { GAME_STYLE } from './Decor';
 import { SettingsPanel } from './SettingsPanel';
 import { SoundControls } from './SoundControls';
 import { DrawSettingsPanel } from './draw/DrawSettingsPanel';
@@ -15,6 +16,7 @@ interface Props {
 
 export function Lobby({ state, me, onLeave }: Props) {
   const isHost = state.hostId === me;
+  const meta = gameKindMeta(state.kind);
   const [copied, setCopied] = useState<'code' | 'link' | null>(null);
   const [error, setError] = useState('');
   const [starting, setStarting] = useState(false);
@@ -49,56 +51,66 @@ export function Lobby({ state, me, onLeave }: Props) {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="text-sm text-slate-400">
-            {gameKindMeta(state.kind).emoji} {gameKindMeta(state.kind).label} · Code du salon
-          </p>
-          <button
-            onClick={() => copy('code')}
-            className="font-mono text-5xl font-black tracking-[0.2em] text-fuchsia-400 transition hover:text-fuchsia-300"
-            title="Copier le code"
-          >
-            {state.code}
-          </button>
-        </div>
-        <div className="flex items-center gap-2">
-          <button className="btn-secondary" onClick={() => copy('link')}>
-            {copied === 'link' ? '✅ Lien copié' : copied === 'code' ? '✅ Code copié' : '🔗 Copier le lien'}
-          </button>
-          <button className="btn-secondary" onClick={onLeave}>
-            Quitter
-          </button>
-          <SoundControls />
+      <header className={`relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br p-5 shadow-xl sm:p-6 ${GAME_STYLE[state.kind].gradient}`}>
+        <span className="pointer-events-none absolute -right-6 -top-8 select-none text-[9rem] leading-none opacity-20">{meta.emoji}</span>
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="font-display text-lg font-semibold text-white/90">
+              {meta.emoji} {meta.label}
+            </p>
+            <p className="mt-1 text-xs font-bold uppercase tracking-wider text-white/70">Code du salon</p>
+            <button onClick={() => copy('code')} className="mt-1 flex gap-1.5" title="Copier le code">
+              {state.code.split('').map((ch, i) => (
+                <span
+                  key={i}
+                  className="grid h-12 w-10 place-items-center rounded-xl bg-white font-display text-3xl font-bold text-slate-900 shadow-[0_4px_0_0_rgba(0,0,0,0.25)] sm:h-14 sm:w-12 sm:text-4xl"
+                >
+                  {ch}
+                </span>
+              ))}
+            </button>
+          </div>
+          <div className="flex items-center gap-2">
+            <button className="btn bg-white/90 text-slate-900 hover:bg-white" onClick={() => copy('link')}>
+              {copied === 'link' ? '✅ Lien copié' : copied === 'code' ? '✅ Code copié' : '🔗 Copier le lien'}
+            </button>
+            <button className="btn bg-black/25 text-white hover:bg-black/35" onClick={onLeave}>
+              Quitter
+            </button>
+            <SoundControls />
+          </div>
         </div>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
         <section className="card">
-          <h2 className="mb-4 flex items-baseline justify-between text-lg font-bold">
+          <h2 className="mb-4 flex items-baseline justify-between text-xl font-semibold">
             Joueurs
-            <span className="text-sm font-medium text-slate-400">
-              {state.players.length}/{gameKindMeta(state.kind).maxPlayers}
+            <span className="text-sm font-semibold text-slate-400">
+              {state.players.length}/{meta.maxPlayers}
             </span>
           </h2>
-          <ul className="space-y-2">
+          <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-3">
             {state.players.map((p) => (
               <li
                 key={p.id}
-                className={`flex animate-pop items-center gap-3 rounded-xl p-2 ${
-                  p.id === me ? 'bg-violet-500/15 ring-1 ring-violet-400/40' : 'bg-white/5'
+                className={`relative flex animate-pop flex-col items-center gap-1.5 rounded-2xl p-3 text-center ${
+                  p.id === me ? 'bg-amber-300/15 ring-2 ring-amber-300/60' : 'bg-white/5'
                 }`}
               >
-                <Avatar emoji={p.avatar} size="sm" dim={!p.connected} />
-                <span className={`flex-1 truncate font-semibold ${p.connected ? '' : 'text-slate-500'}`}>
-                  {p.pseudo}
-                  {p.id === me && <span className="ml-1 text-xs font-normal text-slate-400">(toi)</span>}
+                {p.isHost && (
+                  <span className="absolute -top-2 left-1/2 -translate-x-1/2 text-xl drop-shadow" title="Maître du salon">
+                    👑
+                  </span>
+                )}
+                <Avatar emoji={p.avatar} size="lg" dim={!p.connected} />
+                <span className={`w-full truncate text-sm font-bold ${p.connected ? '' : 'text-slate-500'}`}>{p.pseudo}</span>
+                <span className="text-[11px] font-semibold text-slate-400">
+                  {!p.connected ? '⏳ déconnecté' : p.id === me ? 'toi' : p.isHost ? 'maître du salon' : 'prêt'}
                 </span>
-                {!p.connected && <span className="text-xs text-amber-400">déconnecté…</span>}
-                {p.isHost && <span title="Maître du salon">👑</span>}
                 {isHost && p.id !== me && (
                   <button
-                    className="rounded-lg px-2 text-slate-500 hover:bg-rose-500/20 hover:text-rose-300"
+                    className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full text-xs text-slate-500 hover:bg-rose-500/30 hover:text-white"
                     title="Retirer ce joueur"
                     onClick={() => socket.emit('room:kick', p.id)}
                   >
@@ -107,16 +119,25 @@ export function Lobby({ state, me, onLeave }: Props) {
                 )}
               </li>
             ))}
+            {Array.from({ length: Math.max(0, Math.min(meta.maxPlayers, Math.max(3, state.players.length + 1)) - state.players.length) }, (_, i) => (
+              <li
+                key={`vide-${i}`}
+                className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-white/10 p-3 text-center text-slate-500"
+              >
+                <span className="grid h-20 w-20 place-items-center rounded-3xl bg-white/5 text-3xl">＋</span>
+                <span className="text-xs font-semibold">en attente…</span>
+              </li>
+            ))}
           </ul>
           {state.players.length < MIN_PLAYERS && (
-            <p className="mt-4 text-sm text-slate-400">
+            <p className="mt-4 rounded-2xl bg-white/5 p-3 text-center text-sm text-slate-300">
               Envoie le code ou le lien à tes potes sur Discord pour qu’ils te rejoignent 🎧
             </p>
           )}
         </section>
 
         <section className="card">
-          <h2 className="mb-4 text-lg font-bold">
+          <h2 className="mb-4 text-xl font-semibold">
             Configuration{' '}
             {!isHost && <span className="text-sm font-normal text-slate-400">(choisie par le maître du salon)</span>}
           </h2>
@@ -143,7 +164,7 @@ export function Lobby({ state, me, onLeave }: Props) {
         </section>
       </div>
 
-      <footer className="sticky bottom-0 mt-6 bg-gradient-to-t from-[#0b0b1a] via-[#0b0b1a] to-transparent pb-4 pt-6 text-center">
+      <footer className="sticky bottom-0 mt-6 bg-gradient-to-t from-[#140f2e] via-[#140f2e]/95 to-transparent pb-4 pt-6 text-center">
         {error && <p className="mb-3 text-rose-400">{error}</p>}
         {isHost ? (
           <>
