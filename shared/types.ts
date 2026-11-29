@@ -18,7 +18,7 @@ export const AVATARS = [
 export const GAME_KINDS = [
   { id: 'quiz', label: 'Quiz', emoji: '🧠', description: 'Culture G, géographie, logique, LoL… et du blind test si tu veux.', maxPlayers: 12, ready: true },
   { id: 'blindtest', label: 'Blind test', emoji: '🎵', description: 'Que de la musique : trouve le titre ou l’artiste.', maxPlayers: 12, ready: true },
-  { id: 'dessin', label: 'Dessin', emoji: '✏️', description: 'Un joueur dessine, les autres devinent le mot.', maxPlayers: 12, ready: false },
+  { id: 'dessin', label: 'Dessin', emoji: '✏️', description: 'Un joueur dessine, les autres devinent le mot.', maxPlayers: 12, ready: true },
   { id: 'cartes', label: 'Boum !', emoji: '🃏', description: 'Jeu de cartes : vide ta main avant les autres.', maxPlayers: 8, ready: false },
 ] as const;
 export type GameKind = (typeof GAME_KINDS)[number]['id'];
@@ -125,6 +125,7 @@ export interface RoomState {
   hostId: string;
   players: PublicPlayer[];
   settings: GameSettings;
+  drawSettings: DrawSettings;
 }
 
 export type Ack<T = object> = (res: ({ ok: true } & T) | { ok: false; error: string }) => void;
@@ -141,12 +142,27 @@ export interface ClientToServerEvents {
   'game:stop': () => void;
   'game:replay': () => void;
   'time:sync': (ack: (serverNow: number) => void) => void;
+  'room:drawSettings': (settings: DrawSettings, ack: Ack) => void;
+  'draw:choose': (index: number) => void;
+  'draw:op': (op: DrawOp) => void;
+  'draw:undo': () => void;
+  'draw:guess': (text: string) => void;
 }
 
 export interface ServerToClientEvents {
   'room:state': (state: RoomState) => void;
   'room:kicked': (reason: string) => void;
   'game:state': (view: GameView | null) => void;
+  'draw:state': (view: DrawView) => void;
+  /** Un morceau de dessin (trait en cours, remplissage, effacement). */
+  'draw:op': (op: DrawOp) => void;
+  /** Tout le dessin (reconnexion, annulation). */
+  'draw:ops': (ops: DrawOp[]) => void;
+  'draw:chat': (msg: ChatMessage) => void;
+  'draw:chatHistory': (msgs: ChatMessage[]) => void;
+  /** Au dessinateur seulement : les mots proposés, puis le mot choisi. */
+  'draw:words': (words: string[]) => void;
+  'draw:word': (word: string | null) => void;
 }
 
 // --- Partie -------------------------------------------------------------------
@@ -236,3 +252,58 @@ export interface GameView {
 }
 
 export type AnswerResult = { ok: true; correct: boolean; points?: number; rank?: number } | { ok: false; error: string };
+
+// --- Dessin ---------------------------------------------------------------------
+
+export const DRAW_ROUNDS = [1, 2, 3, 5] as const;
+export const DRAW_TIMES = [60, 80, 120] as const;
+export const DRAW_WORD_CHOICES = [3, 5] as const;
+/** Résolution interne du canevas (identique chez tous pour que le pot de peinture donne le même résultat). */
+export const CANVAS_W = 800;
+export const CANVAS_H = 600;
+export const DRAW_CHOOSE_MS = 15_000;
+export const DRAW_TURN_END_MS = 6_000;
+
+export interface DrawSettings {
+  rounds: (typeof DRAW_ROUNDS)[number];
+  drawTime: (typeof DRAW_TIMES)[number];
+  wordChoices: (typeof DRAW_WORD_CHOICES)[number];
+  difficulty: Difficulty;
+}
+
+export const DEFAULT_DRAW_SETTINGS: DrawSettings = { rounds: 2, drawTime: 80, wordChoices: 3, difficulty: 'melange' };
+
+/** Une opération de dessin. Les coordonnées sont en pixels du canevas interne (800 × 600). */
+export type DrawOp =
+  | { kind: 'stroke'; id: string; color: string; size: number; points: number[] }
+  | { kind: 'fill'; id: string; color: string; x: number; y: number }
+  | { kind: 'clear'; id: string };
+
+export type DrawPhase = 'choosing' | 'drawing' | 'turnEnd' | 'ended';
+
+export interface DrawView {
+  phase: DrawPhase;
+  round: number;
+  totalRounds: number;
+  /** Numéro du tour de dessin (toutes manches confondues) et nombre total. */
+  turn: number;
+  totalTurns: number;
+  drawerId: string;
+  /** Mot masqué, ex. « _ _ a _ _ » (les espaces et tirets sont visibles). */
+  hint: string;
+  phaseStartedAt: number;
+  phaseEndsAt: number;
+  /** Joueurs ayant trouvé pendant ce tour, dans l'ordre. */
+  found: FoundEntry[];
+  /** Points gagnés pendant ce tour (fin de tour), dessinateur compris. */
+  turnPoints: { playerId: string; points: number }[];
+  /** Le mot, dévoilé à tous en fin de tour. */
+  word: string | null;
+}
+
+export interface ChatMessage {
+  id: number;
+  kind: 'guess' | 'found' | 'close' | 'system';
+  playerId?: string;
+  text: string;
+}

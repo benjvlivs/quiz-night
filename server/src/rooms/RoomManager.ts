@@ -8,6 +8,11 @@ import {
   DIFFICULTIES,
   LOL_MODES,
   DEFAULT_BLINDTEST_SETTINGS,
+  DEFAULT_DRAW_SETTINGS,
+  DRAW_ROUNDS,
+  DRAW_TIMES,
+  DRAW_WORD_CHOICES,
+  type DrawSettings,
   GAME_KINDS,
   gameKindMeta,
   type GameKind,
@@ -42,8 +47,9 @@ export interface Room {
   hostId: string;
   players: Map<string, Player>;
   settings: GameSettings;
+  drawSettings: DrawSettings;
   deleteTimer?: NodeJS.Timeout;
-  game?: { stop(): void; onPlayersChanged(): void };
+  game?: { stop(): void; onPlayersChanged(): void; finish(): void };
 }
 
 export class RoomError extends Error {}
@@ -67,6 +73,7 @@ export class RoomManager {
       players: new Map(),
       kind,
       settings: kind === 'blindtest' ? { ...DEFAULT_BLINDTEST_SETTINGS } : { ...DEFAULT_SETTINGS },
+      drawSettings: { ...DEFAULT_DRAW_SETTINGS },
     };
     this.rooms.set(room.code, room);
     this.addPlayer(room, p, socketId);
@@ -159,6 +166,18 @@ export class RoomManager {
     this.onChange(room);
   }
 
+  updateDrawSettings(socketId: string, s: DrawSettings) {
+    const room = this.requireHost(socketId);
+    if (room.phase !== 'lobby') throw new RoomError('La partie a déjà commencé.');
+    room.drawSettings = {
+      rounds: pick(s?.rounds, DRAW_ROUNDS, DEFAULT_DRAW_SETTINGS.rounds),
+      drawTime: pick(s?.drawTime, DRAW_TIMES, DEFAULT_DRAW_SETTINGS.drawTime),
+      wordChoices: pick(s?.wordChoices, DRAW_WORD_CHOICES, DEFAULT_DRAW_SETTINGS.wordChoices),
+      difficulty: pick(s?.difficulty, DIFFICULTIES.map((d) => d.id), DEFAULT_DRAW_SETTINGS.difficulty),
+    };
+    this.onChange(room);
+  }
+
   requireHost(socketId: string): Room {
     const found = this.findBySocket(socketId);
     if (!found) throw new RoomError("Tu n'es dans aucun salon.");
@@ -178,6 +197,7 @@ export class RoomManager {
     return {
       code: room.code,
       kind: room.kind,
+      drawSettings: room.drawSettings,
       phase: room.phase,
       hostId: room.hostId,
       settings: room.settings,

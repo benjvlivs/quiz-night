@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import { Server } from 'socket.io';
 import { MIN_PLAYERS, type ClientToServerEvents, type ServerToClientEvents } from '@shared/types';
+import { DrawEngine } from './draw/DrawEngine';
 import { GameEngine } from './game/GameEngine';
 import { serveMedia } from './game/media';
 import { buildQuestionList, loadQuestionBank, type Question } from './game/questions';
@@ -78,7 +79,8 @@ io.on('connection', (socket) => {
       ack({ ok: true });
       socket.emit('room:state', rooms.toState(room));
       // Reconnexion en pleine partie : on renvoie l'état courant du jeu.
-      socket.emit('game:state', room.game instanceof GameEngine ? room.game.view() : null);
+      if (room.game instanceof DrawEngine) room.game.sync(rooms.findBySocket(socket.id)!.player.id);
+      else socket.emit('game:state', room.game instanceof GameEngine ? room.game.view() : null);
     }),
   );
 
@@ -112,6 +114,11 @@ io.on('connection', (socket) => {
       room = rooms.requireHost(socket.id);
       const connected = [...room.players.values()].filter((p) => p.socketId).length;
       if (connected < MIN_PLAYERS) throw new RoomError(`Il faut au moins ${MIN_PLAYERS} joueurs connectés.`);
+      if (room.phase !== 'lobby') throw new RoomError('La partie est déjà lancée.');
+      if (room.kind === 'dessin') {
+        startDrawGame(room);
+        return ack({ ok: true });
+      }
       const { cultureThemes, blindtestGenres, lolModes } = room.settings;
       if (room.kind === 'blindtest' && blindtestGenres.length === 0) throw new RoomError('Coche au moins un genre musical.');
       if (cultureThemes.length + blindtestGenres.length + lolModes.length === 0) {
@@ -173,9 +180,37 @@ io.on('connection', (socket) => {
   socket.on('game:stop', () =>
     safe(undefined, () => {
       const room = rooms.requireHost(socket.id);
-      if (room.game instanceof GameEngine && room.phase === 'playing') room.game.finish();
+      if (room.game && room.phase === 'playing') room.game.finish();
     }),
   );
+
+  // --- Dessin ---
+  const drawGame = () => {
+    const found = rooms.findBySocket(socket.id);
+    return found?.room.game instanceof DrawEngine ? { game: found.room.game, playerId: found.player.id } : null;
+  };
+  socket.on('room:drawSettings', (s, ack) =>
+    safe(ack, () => {
+      rooms.updateDrawSettings(socket.id, s);
+      ack({ ok: true });
+    }),
+  );
+  socket.on('draw:choose', (i) => {
+    const d = drawGame();
+    d?.game.choose(d.playerId, i);
+  });
+  socket.on('draw:op', (op) => {
+    const d = drawGame();
+    d?.game.draw(d.playerId, op);
+  });
+  socket.on('draw:undo', () => {
+    const d = drawGame();
+    d?.game.undo(d.playerId);
+  });
+  socket.on('draw:guess', (text) => {
+    const d = drawGame();
+    d?.game.guess(d.playerId, text);
+  });
 
   socket.on('game:replay', () =>
     safe(undefined, () => {
@@ -190,6 +225,27 @@ io.on('connection', (socket) => {
 
   socket.on('disconnect', () => rooms.disconnect(socket.id));
 });
+
+function startDrawGame(room: Room) {
+  room.game?.stop();
+  const engine = new DrawEngine(
+    room,
+    room.drawSettings,
+    (event, ...args) => {
+      io.to(room.code).emit(event, ...args);
+      if (event === 'draw:state') io.to(room.code).emit('room:state', rooms.toState(room));
+    },
+    (playerId) =>
+      (event, ...args) => {
+        const sid = room.players.get(playerId)?.socketId;
+        if (sid) io.to(sid).emit(event, ...args);
+      },
+  );
+  room.game = engine;
+  room.phase = 'playing';
+  io.to(room.code).emit('room:state', rooms.toState(room));
+  engine.start();
+}
 
 httpServer.listen(PORT, () => {
   console.log(`🎯 Serveur quiz prêt sur http://localhost:${PORT}`);
