@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { BLINDTEST_GENRES, type BlindtestGenre } from '@shared/types';
+import { BLINDTEST_GENRES, blindtestGenreName, type BlindtestGenre } from '@shared/types';
 import { downloadPreview, freshTrack, playlistTracks, type Track } from '../services/deezer';
 import { registerMedia, releaseMedia } from './media';
 import type { Question } from './questions';
@@ -19,9 +19,9 @@ export function loadBlindtestGenres(dataDir: string) {
 }
 
 /** Seuil de popularité Deezer : en dessous, le morceau est jugé trop peu connu pour un blind test. */
-const MIN_RANK = 600_000;
-/** Si un genre a peu de morceaux au-dessus du seuil, on garde quand même ses plus populaires. */
-const MIN_TRACKS_PER_GENRE = 60;
+const MIN_RANK = 500_000;
+/** Si une catégorie a peu de morceaux au-dessus du seuil, on garde quand même ses plus populaires. */
+const MIN_TRACKS_PER_GENRE = 40;
 
 /** Ne garde que les morceaux connus : popularité ≥ seuil, ou à défaut les plus populaires du genre. */
 export function famousOnly(tracks: Track[]): Track[] {
@@ -96,7 +96,7 @@ export function acceptedAnswers(track: Track, contributors: string[]): string[] 
  * la question : si le morceau n'est plus disponible, on essaie les morceaux de réserve.
  */
 export function createBlindtestQuestion(genre: BlindtestGenre, track: Track, spares: Track[], index: number): Question {
-  const meta = BLINDTEST_GENRES.find((g) => g.id === genre)!;
+
   let mediaPath: string | undefined;
 
   const q: Question = {
@@ -105,7 +105,7 @@ export function createBlindtestQuestion(genre: BlindtestGenre, track: Track, spa
     reveal: { text: cleanTitle(track.title), detail: track.artist, image: track.cover },
     public: {
       category: 'blindtest',
-      themeLabel: `Blind test · ${meta.label}`,
+      themeLabel: `Blind test · ${blindtestGenreName(genre)}`,
       themeEmoji: '🎵',
       prompt: 'Trouve le titre ou l’artiste !',
     },

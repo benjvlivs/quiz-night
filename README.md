@@ -5,8 +5,8 @@ Un joueur choisit un jeu, crée un salon et partage le code ou le lien.
 
 | Jeu | Principe |
 |---|---|
-| 🧠 **Quiz** | Culture G (10 thèmes dont Logique et Vrai ou faux), géographie, LoL, blind test : le plus rapide marque le plus |
-| 🎵 **Blind test** | Que de la musique (extraits Deezer synchronisés) : trouve le titre ou l'artiste |
+| 🧠 **Quiz** | Culture G (14 thèmes dont France, Gastronomie, Animaux, Mangas, Logique et Vrai ou faux), géographie, LoL, blind test : le plus rapide marque le plus |
+| 🎵 **Blind test** | Que de la musique, rangée par famille et par décennie (Rap FR 2000s, Pop 80s…) : trouve le titre ou l'artiste |
 | ✏️ **Dessin** | Un joueur dessine un mot choisi parmi 3 ou 5, les autres devinent dans le fil de discussion |
 | 🃏 **Boum !** | Jeu de cartes de défausse (2 à 8 joueurs) : même couleur ou même valeur, cartes spéciales, carte Échange, et crie « Boum ! » à une carte |
 
@@ -120,7 +120,7 @@ Ce script vérifie :
   - `alias` liste les autres noms acceptés.
   - `drapeau` et `niveauCapitale` donnent les niveaux de difficulté.
 
-- **Blind test** : `server/data/blindtest/genres.json` associe chaque genre à des playlists Deezer.
+- **Blind test** : `server/data/blindtest/genres.json` associe chaque catégorie (famille × décennie, ex. `rap-fr-2000`, ou bonus : Disney, films, latino, K-pop) à des playlists Deezer ; la liste des catégories est dans `shared/types.ts` (`BLINDTEST_GENRES`).
   - L'identifiant d'une playlist est le nombre à la fin de `deezer.com/playlist/…`.
   - Juste avant chaque question, le serveur redemande à Deezer une URL d'extrait fraîche (elles expirent), télécharge l'extrait et le sert lui-même.
 

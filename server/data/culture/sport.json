@@ -73,5 +73,15 @@
   {"d": "difficile", "q": "Quelle nageuse française a été championne olympique du 400 m nage libre en 2004 ?", "a": ["Laure Manaudou", "Manaudou"]},
   {"d": "difficile", "q": "Quel pays a remporté la première Coupe du monde de rugby, en 1987 ?", "a": ["Nouvelle-Zélande"]},
   {"d": "difficile", "q": "Quel cycliste américain a été déchu de ses sept victoires sur le Tour de France ?", "a": ["Lance Armstrong", "Armstrong"]},
-  {"d": "difficile", "q": "Combien de joueurs une équipe de water-polo aligne-t-elle dans l'eau, gardien compris ?", "a": ["7", "sept"]}
+  {"d": "difficile", "q": "Combien de joueurs une équipe de water-polo aligne-t-elle dans l'eau, gardien compris ?", "a": ["7", "sept"]},
+  {"d": "facile", "q": "Dans quel sport gagne-t-on le Grand Chelem en remportant les quatre tournois majeurs ?", "a": ["Tennis"]},
+  {"d": "facile", "q": "Quel sport regroupe la course, les sauts et les lancers ?", "a": ["Athlétisme"]},
+  {"d": "facile", "q": "Dans quel pays se joue le Super Bowl ?", "a": ["États-Unis", "USA", "Etats-Unis"]},
+  {"d": "moyen", "q": "Quel club de football joue au Parc des Princes ?", "a": ["Paris Saint-Germain", "PSG", "Paris SG"]},
+  {"d": "moyen", "q": "Quel pays a remporté la Coupe du monde de football 2006 ?", "a": ["Italie"]},
+  {"d": "moyen", "q": "Dans quelle ville se sont déroulés les Jeux olympiques d'été de 2016 ?", "a": ["Rio de Janeiro", "Rio"]},
+  {"d": "moyen", "q": "Quel basketteur est surnommé « King James » ?", "a": ["LeBron James", "LeBron", "James"]},
+  {"d": "difficile", "q": "Combien de minutes dure un match de NBA, hors prolongations ?", "a": ["48"]},
+  {"d": "difficile", "q": "Combien de points vaut un drop au rugby à XV ?", "a": ["3", "trois"]},
+  {"d": "difficile", "q": "En quelle année le Brésil a-t-il remporté sa cinquième Coupe du monde de football ?", "a": ["2002"]}
 ]

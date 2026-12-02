@@ -98,7 +98,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
       }
     }
     if (!isCorrect(q.a?.[0] ?? '', q.a ?? [])) fail(`${where} : la réponse principale n'est pas acceptée`);
-    if (/…\s*(non|plutôt)/i.test(q.q)) fail(`${where} : énoncé brouillon « ${q.q} »`);
+    if (/(…|\.\.\.)\s*(non|plutôt)\b/i.test(q.q)) fail(`${where} : énoncé brouillon « ${q.q} »`);
     if ('img' in q && !/^https:\/\/upload\.wikimedia\.org\/.+\.(jpe?g|png)$/i.test(String((q as { img?: string }).img))) {
       fail(`${where} : image invalide`);
     }

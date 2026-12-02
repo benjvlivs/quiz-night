@@ -87,5 +87,15 @@
   {"d": "difficile", "q": "Quelle langue construite a été créée par Zamenhof en 1887 ?", "a": ["Espéranto"]},
   {"d": "difficile", "q": "Quelle ville était la capitale des ducs de Bourgogne ?", "a": ["Dijon"]},
   {"d": "difficile", "q": "Qui a écrit « L'Étranger » ?", "a": ["Albert Camus", "Camus"]},
-  {"d": "difficile", "q": "Combien de cases compte une grille de sudoku classique ?", "a": ["81"]}
+  {"d": "difficile", "q": "Combien de cases compte une grille de sudoku classique ?", "a": ["81"]},
+  {"d": "facile", "q": "Combien de zéros compte un million ?", "a": ["6", "six"]},
+  {"d": "facile", "q": "De quelle couleur est un panneau STOP ?", "a": ["Rouge"]},
+  {"d": "facile", "q": "Combien de lettres compte l'alphabet français ?", "a": ["26"]},
+  {"d": "moyen", "q": "Qui a écrit la saga « Harry Potter » ?", "a": ["J. K. Rowling", "Rowling", "JK Rowling"]},
+  {"d": "moyen", "q": "Quelle langue compte le plus de locuteurs natifs au monde ?", "a": ["Chinois", "Mandarin", "Chinois mandarin"]},
+  {"d": "moyen", "q": "Qui a écrit « Le Seigneur des anneaux » ?", "a": ["J. R. R. Tolkien", "Tolkien"]},
+  {"d": "moyen", "q": "Comment appelle-t-on un ensemble de trois œuvres liées ?", "a": ["Trilogie"]},
+  {"d": "moyen", "q": "Quel fabuliste a écrit « Le Corbeau et le Renard » ?", "a": ["Jean de La Fontaine", "La Fontaine"]},
+  {"d": "difficile", "q": "Quel peintre a représenté des montres molles dans « La Persistance de la mémoire » ?", "a": ["Salvador Dalí", "Dalí", "Dali"]},
+  {"d": "difficile", "q": "Qui a écrit « Germinal » ?", "a": ["Émile Zola", "Zola"]}
 ]

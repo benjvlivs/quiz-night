@@ -80,5 +80,15 @@
   {"d": "difficile", "q": "Quel était le sigle des services secrets de l'URSS de 1954 à 1991 ?", "a": ["KGB"]},
   {"d": "difficile", "q": "Quelle bataille de 1916 dans la Meuse est l'une des plus longues de la Première Guerre mondiale ?", "a": ["Verdun", "Bataille de Verdun"]},
   {"d": "difficile", "q": "Quel chef apache a longtemps résisté à l'armée américaine au XIXe siècle ?", "a": ["Geronimo", "Géronimo"]},
-  {"d": "difficile", "q": "En quelle année les pièces et billets en euros ont-ils été mis en circulation ?", "a": ["2002"]}
+  {"d": "difficile", "q": "En quelle année les pièces et billets en euros ont-ils été mis en circulation ?", "a": ["2002"]},
+  {"d": "facile", "q": "Quel conflit mondial a éclaté en 1939 ?", "a": ["Seconde Guerre mondiale", "Deuxième Guerre mondiale", "WW2", "2e Guerre mondiale"]},
+  {"d": "facile", "q": "Qui dirigeait l'Allemagne nazie ?", "a": ["Adolf Hitler", "Hitler"]},
+  {"d": "facile", "q": "Quel pays a envoyé les premiers hommes sur la Lune ?", "a": ["États-Unis", "USA", "Etats-Unis"]},
+  {"d": "moyen", "q": "En quelle année a eu lieu la révolution d'Octobre en Russie ?", "a": ["1917"]},
+  {"d": "moyen", "q": "Quel empereur romain a autorisé le christianisme en 313 ?", "a": ["Constantin", "Constantin Ier"]},
+  {"d": "moyen", "q": "Quel président américain a démissionné après le scandale du Watergate ?", "a": ["Richard Nixon", "Nixon"]},
+  {"d": "difficile", "q": "En quelle année a eu lieu la bataille d'Austerlitz ?", "a": ["1805"]},
+  {"d": "difficile", "q": "Quelle reine a régné sur l'Angleterre de 1558 à 1603 ?", "a": ["Élisabeth Ire", "Elizabeth I", "Élisabeth 1re", "Elisabeth"]},
+  {"d": "difficile", "q": "Quel traité a fondé l'Union européenne en 1992 ?", "a": ["Traité de Maastricht", "Maastricht"]},
+  {"d": "difficile", "q": "Quel pharaon a régné 66 ans au XIIIe siècle av. J.-C. ?", "a": ["Ramsès II", "Ramsès 2", "Ramses II"]}
 ]

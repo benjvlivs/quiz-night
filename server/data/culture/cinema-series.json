@@ -73,5 +73,15 @@
   {"d": "difficile", "q": "Dans « Pulp Fiction », quel acteur joue Vincent Vega ?", "a": ["John Travolta", "Travolta"]},
   {"d": "difficile", "q": "Quel est le prénom de l'agent Mulder dans « X-Files » ?", "a": ["Fox"]},
   {"d": "difficile", "q": "Quel film de Spielberg de 1975 met en scène un requin géant ?", "a": ["Les Dents de la mer", "Dents de la mer", "Jaws"]},
-  {"d": "difficile", "q": "Quel acteur incarne Forrest Gump au cinéma ?", "a": ["Tom Hanks", "Hanks"]}
+  {"d": "difficile", "q": "Quel acteur incarne Forrest Gump au cinéma ?", "a": ["Tom Hanks", "Hanks"]},
+  {"d": "facile", "q": "Quel film Disney raconte l'histoire des sœurs Elsa et Anna ?", "a": ["La Reine des neiges", "Reine des neiges", "Frozen"]},
+  {"d": "facile", "q": "Quel super-héros vert devient énorme quand il se met en colère ?", "a": ["Hulk"]},
+  {"d": "facile", "q": "Dans quel film de 2009 les Na'vi vivent-ils sur la planète Pandora ?", "a": ["Avatar"]},
+  {"d": "moyen", "q": "Comment s'appelle le clown maléfique de « Ça » ?", "a": ["Grippe-Sou", "Pennywise"]},
+  {"d": "moyen", "q": "Quelle saga suit Dominic Toretto et ses courses de voitures ?", "a": ["Fast and Furious", "Fast & Furious"]},
+  {"d": "moyen", "q": "Quel acteur incarne Wolverine dans « X-Men » ?", "a": ["Hugh Jackman", "Jackman"]},
+  {"d": "moyen", "q": "Dans quelle série Netflix suit-on Mercredi Addams à l'académie Nevermore ?", "a": ["Mercredi", "Wednesday"]},
+  {"d": "difficile", "q": "Quel réalisateur français a signé « Le Grand Bleu » et « Léon » ?", "a": ["Luc Besson", "Besson"]},
+  {"d": "difficile", "q": "Quelle actrice joue Amélie Poulain ?", "a": ["Audrey Tautou", "Tautou"]},
+  {"d": "difficile", "q": "Quel film de Ridley Scott de 1982 suit le chasseur d'androïdes Rick Deckard ?", "a": ["Blade Runner"]}
 ]

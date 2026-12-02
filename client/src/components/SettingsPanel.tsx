@@ -16,6 +16,9 @@ interface Props {
   onChange: (s: GameSettings) => void;
 }
 
+/** Familles du blind test, dans l'ordre d'affichage (une ligne par famille). */
+const FAMILIES = BLINDTEST_GENRES.filter((g, i, all) => all.findIndex((x) => x.family === g.family) === i);
+
 function toggle<T>(list: T[], item: T): T[] {
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 }
@@ -132,20 +135,46 @@ export function SettingsPanel({ settings, editable, onChange, musicOnly = false 
 
       )}
 
-      <Section title={musicOnly ? '🎵 Genres' : '🎵 Blind test'}>
-        <div className="flex flex-wrap gap-2">
-          {BLINDTEST_GENRES.map((g) => {
-            const on = settings.blindtestGenres.includes(g.id);
+      <Section title={musicOnly ? '🎵 Catégories' : '🎵 Blind test'}>
+        <div className="space-y-2">
+          {FAMILIES.map((fam) => {
+            const ids = BLINDTEST_GENRES.filter((g) => g.family === fam.family).map((g) => g.id);
+            const all = ids.every((id) => settings.blindtestGenres.includes(id));
+            const some = ids.some((id) => settings.blindtestGenres.includes(id));
             return (
-              <button
-                key={g.id}
-                type="button"
-                disabled={!editable}
-                className={`${on ? 'chip-on' : 'chip-off'} disabled:cursor-default`}
-                onClick={() => set({ blindtestGenres: toggle(settings.blindtestGenres, g.id) })}
-              >
-                {g.emoji} {g.label}
-              </button>
+              <div key={fam.family} className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-black/15 p-1.5">
+                <button
+                  type="button"
+                  disabled={!editable}
+                  title={all ? 'Tout décocher' : 'Tout cocher'}
+                  onClick={() =>
+                    set({
+                      blindtestGenres: all
+                        ? settings.blindtestGenres.filter((id) => !ids.includes(id))
+                        : [...new Set([...settings.blindtestGenres, ...ids])],
+                    })
+                  }
+                  className={`w-full rounded-xl px-3 py-1.5 text-left font-display sm:w-44 text-sm font-semibold transition disabled:cursor-default ${
+                    some ? 'text-amber-200' : 'text-slate-300'
+                  } ${editable ? 'hover:bg-white/10' : ''}`}
+                >
+                  {fam.family === 'bonus' ? '⭐' : fam.emoji} {fam.familyLabel}
+                </button>
+                {BLINDTEST_GENRES.filter((g) => g.family === fam.family).map((g) => {
+                  const on = settings.blindtestGenres.includes(g.id);
+                  return (
+                    <button
+                      key={g.id}
+                      type="button"
+                      disabled={!editable}
+                      className={`${on ? 'chip-on' : 'chip-off'} px-2.5 py-1 text-xs disabled:cursor-default`}
+                      onClick={() => set({ blindtestGenres: toggle(settings.blindtestGenres, g.id) })}
+                    >
+                      {g.family === 'bonus' ? `${g.emoji} ${g.label}` : g.label}
+                    </button>
+                  );
+                })}
+              </div>
             );
           })}
           {editable && (

@@ -64,19 +64,57 @@ export const CULTURE_THEMES = [
   { id: 'belgique', label: 'Belgique', emoji: '🇧🇪' },
   { id: 'logique', label: 'Logique', emoji: '🧩' },
   { id: 'vrai-faux', label: 'Vrai ou faux', emoji: '⚖️' },
+  { id: 'france', label: 'France', emoji: '🇫🇷' },
+  { id: 'gastronomie', label: 'Gastronomie', emoji: '🍕' },
+  { id: 'animaux', label: 'Animaux', emoji: '🐾' },
+  { id: 'mangas', label: 'Mangas & animés', emoji: '🍥' },
 ] as const;
 
+/**
+ * Catégories du blind test : une famille musicale × une décennie (ou une catégorie bonus).
+ * `label` est la décennie (ou le nom de la catégorie bonus).
+ */
 export const BLINDTEST_GENRES = [
-  { id: 'rap-fr', label: 'Rap FR', emoji: '🎤' },
-  { id: 'rap-us', label: 'Rap US', emoji: '🇺🇸' },
-  { id: 'pop', label: 'Pop', emoji: '✨' },
-  { id: 'rock', label: 'Rock', emoji: '🎸' },
-  { id: 'annees-80', label: 'Années 80', emoji: '📼' },
-  { id: 'annees-90', label: 'Années 90', emoji: '💿' },
-  { id: 'annees-2000', label: 'Années 2000', emoji: '📱' },
-  { id: 'electro', label: 'Électro', emoji: '🎧' },
-  { id: 'variete-fr', label: 'Variété française', emoji: '🥖' },
+  { id: 'rap-fr-90', family: 'rap-fr', familyLabel: 'Rap FR', emoji: '🎤', label: '90s' },
+  { id: 'rap-fr-2000', family: 'rap-fr', familyLabel: 'Rap FR', emoji: '🎤', label: '2000s' },
+  { id: 'rap-fr-2010', family: 'rap-fr', familyLabel: 'Rap FR', emoji: '🎤', label: '2010s' },
+  { id: 'rap-fr-2020', family: 'rap-fr', familyLabel: 'Rap FR', emoji: '🎤', label: '2020s' },
+  { id: 'rap-us-90', family: 'rap-us', familyLabel: 'Rap US', emoji: '🇺🇸', label: '90s' },
+  { id: 'rap-us-2000', family: 'rap-us', familyLabel: 'Rap US', emoji: '🇺🇸', label: '2000s' },
+  { id: 'rap-us-2010', family: 'rap-us', familyLabel: 'Rap US', emoji: '🇺🇸', label: '2010s' },
+  { id: 'rap-us-2020', family: 'rap-us', familyLabel: 'Rap US', emoji: '🇺🇸', label: '2020s' },
+  { id: 'pop-80', family: 'pop', familyLabel: 'Pop', emoji: '✨', label: '80s' },
+  { id: 'pop-90', family: 'pop', familyLabel: 'Pop', emoji: '✨', label: '90s' },
+  { id: 'pop-2000', family: 'pop', familyLabel: 'Pop', emoji: '✨', label: '2000s' },
+  { id: 'pop-2010', family: 'pop', familyLabel: 'Pop', emoji: '✨', label: '2010s' },
+  { id: 'pop-2020', family: 'pop', familyLabel: 'Pop', emoji: '✨', label: '2020s' },
+  { id: 'rock-70', family: 'rock', familyLabel: 'Rock', emoji: '🎸', label: '60-70s' },
+  { id: 'rock-80', family: 'rock', familyLabel: 'Rock', emoji: '🎸', label: '80s' },
+  { id: 'rock-90', family: 'rock', familyLabel: 'Rock', emoji: '🎸', label: '90s' },
+  { id: 'rock-2000', family: 'rock', familyLabel: 'Rock', emoji: '🎸', label: '2000s' },
+  { id: 'variete-fr-70', family: 'variete-fr', familyLabel: 'Variété française', emoji: '🥖', label: '60-70s' },
+  { id: 'variete-fr-80', family: 'variete-fr', familyLabel: 'Variété française', emoji: '🥖', label: '80s' },
+  { id: 'variete-fr-90', family: 'variete-fr', familyLabel: 'Variété française', emoji: '🥖', label: '90s' },
+  { id: 'variete-fr-2000', family: 'variete-fr', familyLabel: 'Variété française', emoji: '🥖', label: '2000s' },
+  { id: 'variete-fr-2010', family: 'variete-fr', familyLabel: 'Variété française', emoji: '🥖', label: '2010s+' },
+  { id: 'dance-90', family: 'dance', familyLabel: 'Dance / Électro', emoji: '🎧', label: '90s' },
+  { id: 'dance-2000', family: 'dance', familyLabel: 'Dance / Électro', emoji: '🎧', label: '2000s' },
+  { id: 'dance-2010', family: 'dance', familyLabel: 'Dance / Électro', emoji: '🎧', label: '2010s' },
+  { id: 'rnb-90', family: 'rnb', familyLabel: 'R&B', emoji: '💜', label: '90s' },
+  { id: 'rnb-2000', family: 'rnb', familyLabel: 'R&B', emoji: '💜', label: '2000s' },
+  { id: 'rnb-2010', family: 'rnb', familyLabel: 'R&B', emoji: '💜', label: '2010s' },
+  { id: 'disney', family: 'bonus', familyLabel: 'Bonus', emoji: '🏰', label: 'Disney' },
+  { id: 'films', family: 'bonus', familyLabel: 'Bonus', emoji: '🎬', label: 'Musiques de films' },
+  { id: 'latino', family: 'bonus', familyLabel: 'Bonus', emoji: '💃', label: 'Latino' },
+  { id: 'kpop', family: 'bonus', familyLabel: 'Bonus', emoji: '🫰', label: 'K-pop' },
 ] as const;
+
+/** Nom complet d'une catégorie, ex. « Rap FR 2000s ». */
+export function blindtestGenreName(id: string): string {
+  const g = BLINDTEST_GENRES.find((x) => x.id === id);
+  if (!g) return id;
+  return g.family === 'bonus' ? g.label : `${g.familyLabel} ${g.label}`;
+}
 
 export const LOL_MODES = [
   { id: 'lol-splash', label: 'Splash art flou', emoji: '🔍' },
@@ -121,7 +159,7 @@ export const DEFAULT_BLINDTEST_SETTINGS: GameSettings = {
   difficulty: 'melange',
   timePerQuestion: 20,
   cultureThemes: [],
-  blindtestGenres: ['pop', 'annees-2000', 'variete-fr', 'rap-fr'],
+  blindtestGenres: ['pop-2000', 'pop-2010', 'variete-fr-2000', 'rap-fr-2010'],
   lolModes: [],
 };
 
